@@ -27,6 +27,9 @@ html, body {
   overflow-x: hidden;
 }
 
+/* overflow-x: clip (no hidden) en body, #root y el contenedor central: recorta lo que se sale de lado sin
+   volverlos zonas con su propio scroll vertical (con hidden, la landing mostraba dos barras de scroll por la
+   animación de entrada de sus secciones). Donde el componente pone overflow-y (MainNav), clip vale hidden. */
 body, #root {
   width: 100%;
   max-width: 100%;
@@ -34,7 +37,7 @@ body, #root {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Nivel 1: layout global con sidebar */
@@ -58,7 +61,7 @@ main.content {
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   box-sizing: border-box;
 }
 
@@ -222,6 +225,48 @@ html.scroll-bloqueado .content-area {
 /* Dentro de una cuadrícula de campos, la separación la da el gap de la cuadrícula. */
 .form-grid > .form-group + .form-group {
   margin-top: 0;
+}
+
+/* ============================================================================
+   PATRÓN GLOBAL: CAMPOS OBLIGATORIOS
+   ----------------------------------------------------------------------------
+   Cada campo que el backend exige lleva un * rojo junto a su etiqueta
+   (<span className="campo-requerido">*</span>) y el formulario muestra la
+   leyenda "* Campo requerido" (.leyenda-requeridos). Los opcionales no llevan *.
+============================================================================ */
+.campo-requerido {
+  color: var(--state-danger);
+  font-weight: 700;
+  margin-left: 0.2em;
+}
+
+.leyenda-requeridos {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0 0 0.75rem;
+  /* Si el formulario es una cuadrícula, la leyenda ocupa toda la fila. */
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+}
+
+/* Al llevar la vista a un formulario (utils/llevarAlFormulario.js), que quede debajo de la barra superior. */
+form {
+  scroll-margin-top: calc(var(--topbar-height) + 12px);
+}
+
+/* Recordatorio de un dato opcional que conviene completar (p. ej. el entrenador del atleta). */
+.recordatorio-campo {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--state-warning);
+  font-weight: 600;
+  margin: 0;
+  grid-column: 1 / -1;
+}
+
+.leyenda-requeridos .campo-requerido {
+  margin-left: 0;
+  margin-right: 0.2em;
 }
 
 /* ============================================================================
@@ -410,7 +455,193 @@ html.scroll-bloqueado .content-area {
   cursor: pointer;
 }
 
-.usuario-desbloquear:disabled {
+/* Ventana para confirmar el desbloqueo de una cuenta (listas de atletas, entrenadores y administradores). */
+.desbloqueo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.desbloqueo-modal {
+  width: min(460px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: grid;
+  gap: 1rem;
+  padding: 1.35rem;
+  border-radius: 14px;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+.desbloqueo-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.desbloqueo-cabecera > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.desbloqueo-cabecera h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.desbloqueo-cabecera p {
+  margin: 0.1rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.desbloqueo-icono {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--func-primary);
+  background: var(--func-primary-bg-soft);
+}
+
+.desbloqueo-cerrar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-main);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.desbloqueo-datos {
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-main);
+}
+
+.desbloqueo-datos div {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.desbloqueo-datos dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.desbloqueo-datos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.desbloqueo-aviso {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--state-warning) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--state-warning) 45%, transparent);
+}
+
+.desbloqueo-aviso svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--state-warning);
+}
+
+.desbloqueo-aviso p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.desbloqueo-pasos {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.desbloqueo-error {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--state-danger);
+  background: color-mix(in srgb, var(--state-danger) 12%, transparent);
+}
+
+.desbloqueo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.desbloqueo-cancelar,
+.desbloqueo-confirmar {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.desbloqueo-cancelar {
+  border: 1px solid var(--border-main);
+  background: transparent;
+  color: var(--text-main);
+}
+
+.desbloqueo-confirmar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  background: var(--func-primary);
+  color: #ffffff;
+}
+
+.desbloqueo-confirmar:hover:not(:disabled) {
+  background: var(--func-primary-hover);
+}
+
+.desbloqueo-cancelar:disabled,
+.desbloqueo-confirmar:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+@media (max-width: 480px) {
+  .desbloqueo-acciones > button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
 }

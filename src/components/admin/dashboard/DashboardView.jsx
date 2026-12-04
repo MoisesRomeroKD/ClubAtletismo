@@ -7,7 +7,7 @@ import ChartCard from './ChartCard';
 import DashboardTabs from './DashboardTabs.jsx';
 import DashboardBarChart from './charts/DashboardBarChart.jsx';
 import DashboardDistribucionChart from './charts/DashboardDistribucionChart.jsx';
-import AntropometriaResumen from './AntropometriaResumen.jsx';
+import SuenoResumen from './SuenoResumen.jsx';
 import '../../../styles/components/admin/dashboard/DashboardView.css';
 import CargaCircular from '../../layout/CargaCircular';
 
@@ -83,7 +83,7 @@ export const DashboardView = () => {
             <div className={cargando ? 'dashboard-cargando' : undefined}>
               <KpiSection data={armarKpis(data.kpis)} />
 
-              <AntropometriaResumen />
+              <SuenoResumen />
 
               {/* GRÁFICOS */}
               <section className="dashboard-grid-secondary">

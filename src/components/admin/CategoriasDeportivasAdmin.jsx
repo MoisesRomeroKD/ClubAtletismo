@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarRange, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import UserService from '../../api/services/Userservice';
 import { useApplicationPermissions } from '../../context/ApplicationPermissionsContext';
 import '../../styles/components/admin/CategoriasDeportivasAdmin.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
+import { confirmar } from '../../utils/confirmar';
+import { llevarAlFormulario } from '../../utils/llevarAlFormulario';
 
 const createEmptyDraft = () => ({
   name: '',
@@ -70,6 +73,7 @@ export default function CategoriasDeportivasAdmin() {
     setIsEditorOpen(true);
   };
 
+  const formRef = useRef(null);
   const openEditForm = (category) => {
     setEditingId(category.id);
     setDraft({
@@ -82,6 +86,7 @@ export default function CategoriasDeportivasAdmin() {
     setErrorMessage('');
     setSuccessMessage('');
     setIsEditorOpen(true);
+    llevarAlFormulario(formRef);
   };
 
   const closeForm = () => {
@@ -134,7 +139,7 @@ export default function CategoriasDeportivasAdmin() {
   };
 
   const handleDelete = async (category) => {
-    if (!window.confirm(`¿Eliminar la categoría «${category.name}»?`)) return;
+    if (!(await confirmar(`¿Eliminar la categoría «${category.name}»?`, { titulo: 'Eliminar categoría', textoAceptar: 'Eliminar', peligro: true }))) return;
 
     try {
       setDeletingId(category.id);
@@ -170,7 +175,7 @@ export default function CategoriasDeportivasAdmin() {
       {errorMessage && <div className="sport-category-error" role="alert">{errorMessage}</div>}
 
       {isEditorOpen && canManage && (
-        <form className="sport-category-editor" onSubmit={handleSave}>
+        <form ref={formRef} className="sport-category-editor" onSubmit={handleSave}>
           <div className="sport-category-editor-heading">
             <div>
               <h2>{editingId ? 'Editar categoría' : 'Nueva categoría'}</h2>
@@ -181,25 +186,26 @@ export default function CategoriasDeportivasAdmin() {
             </button>
           </div>
 
+          <LeyendaRequeridos />
           <div className="sport-category-form-grid">
             <label className="sport-category-field sport-category-field-name">
-              <span>Nombre</span>
+              <span>Nombre<Requerido /></span>
               <input name="name" value={draft.name} onChange={handleChange} maxLength={80} required />
             </label>
             <label className="sport-category-field">
-              <span>Edad mínima</span>
+              <span>Edad mínima<Requerido /></span>
               <input name="min_age" type="number" min="0" value={draft.min_age} onChange={handleChange} required />
             </label>
             <label className="sport-category-field">
-              <span>Edad máxima</span>
+              <span>Edad máxima<Requerido /></span>
               <input name="max_age" type="number" min="0" value={draft.max_age} onChange={handleChange} required />
             </label>
             <label className="sport-category-field">
-              <span>Año de nacimiento inicial</span>
+              <span>Año de nacimiento inicial<Requerido /></span>
               <input name="birth_year_start" type="number" min="1" value={draft.birth_year_start} onChange={handleChange} required />
             </label>
             <label className="sport-category-field">
-              <span>Año de nacimiento final</span>
+              <span>Año de nacimiento final<Requerido /></span>
               <input name="birth_year_end" type="number" min="1" value={draft.birth_year_end} onChange={handleChange} required />
             </label>
           </div>

@@ -5,6 +5,7 @@ import '../../../styles/components/trainer/PerfilTrainer.css';
 import PasswordToggleButton from '../../auth/PasswordToggleButton';
 import UserService from '../../../api/services/Userservice';
 import podApi from '../../../api/podApi';
+import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
 
 const PerfilTrainer = () => {
   const [perfil, setPerfil] = useState(null);
@@ -212,7 +213,7 @@ const PerfilTrainer = () => {
                 </div>
 
                 <div className="mi-perfil-field">
-                  <label>Cédula de Identidad</label>
+                  <label>Cédula</label>
 
                   <div className="mi-perfil-readonly">
                     {perfil?.cedula || 'No disponible'}
@@ -378,9 +379,10 @@ const PerfilTrainer = () => {
                   <p className="mi-perfil-modal-description">
                     Ingresa el código de 6 caracteres que recibiste en tu correo.
                   </p>
+                  <LeyendaRequeridos />
 
                   <div className="mi-perfil-form-group">
-                    <label>Código OTP</label>
+                    <label>Código OTP<Requerido /></label>
                     <input
                       type="text"
                       value={otpCode}
@@ -392,7 +394,7 @@ const PerfilTrainer = () => {
                   </div>
 
                   <div className="mi-perfil-form-group">
-                    <label>Nueva Contraseña</label>
+                    <label>Nueva Contraseña<Requerido /></label>
                     <div className="password-input-wrapper">
                       <input
                         type={showNewPassword ? 'text' : 'password'}
@@ -409,7 +411,7 @@ const PerfilTrainer = () => {
                   </div>
 
                   <div className="mi-perfil-form-group">
-                    <label>Confirmar Contraseña</label>
+                    <label>Confirmar Contraseña<Requerido /></label>
                     <div className="password-input-wrapper">
                       <input
                         type={showConfirmPassword ? 'text' : 'password'}

@@ -5,6 +5,7 @@ import { useApplicationPermissions } from '../../context/ApplicationPermissionsC
 import UserService from '../../api/services/Userservice';
 import PasswordToggleButton from '../auth/PasswordToggleButton';
 import '../../styles/components/admin/MiPerfilViewAdmin.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 
 const unavailable = 'No disponible';
 
@@ -271,9 +272,10 @@ export default function MiPerfilViewAdmin() {
                   <p className="admin-profile-modal-texto">
                     Ingresa el código de 6 caracteres que recibiste en tu correo.
                   </p>
+                  <LeyendaRequeridos />
 
                   <div className="admin-profile-campo">
-                    <label>Código OTP</label>
+                    <label>Código OTP<Requerido /></label>
                     <input
                       type="text"
                       value={otpCode}
@@ -284,7 +286,7 @@ export default function MiPerfilViewAdmin() {
                   </div>
 
                   <div className="admin-profile-campo">
-                    <label>Nueva Contraseña</label>
+                    <label>Nueva Contraseña<Requerido /></label>
                     <div className="admin-profile-password">
                       <input
                         type={showNewPassword ? 'text' : 'password'}
@@ -302,7 +304,7 @@ export default function MiPerfilViewAdmin() {
                   </div>
 
                   <div className="admin-profile-campo">
-                    <label>Confirmar Contraseña</label>
+                    <label>Confirmar Contraseña<Requerido /></label>
                     <div className="admin-profile-password">
                       <input
                         type={showConfirmPassword ? 'text' : 'password'}

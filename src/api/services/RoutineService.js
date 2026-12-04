@@ -21,7 +21,6 @@ const routineService = {
   // A quién llega el plan (lista de atletas), para el administrador y el entrenador.
   getAsignados: async (id) => (await podApi.get(`${BASE}/${id}/asignados/`)).data,
   getDestinatarios: async (entrenador) => (await podApi.get(`${BASE}/destinatarios/`, { params: { entrenador } })).data,
-  getFiltrosAdmin: async () => (await podApi.get(`${BASE}/filtros/`)).data,
 };
 
 export default routineService;

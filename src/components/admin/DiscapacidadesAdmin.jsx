@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import UserService from '../../api/services/Userservice';
 import '../../styles/components/admin/DiscapacidadesAdmin.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
+import { confirmar } from '../../utils/confirmar';
+import { llevarAlFormulario } from '../../utils/llevarAlFormulario';
 
 /*
  * Catálogo de discapacidades (permiso gestionar_discapacidades). Un atleta puede tener varias y una
@@ -58,7 +61,7 @@ export default function DiscapacidadesAdmin() {
   };
 
   const eliminar = async (fila) => {
-    if (!window.confirm(`¿Eliminar "${fila.nombre}" del catálogo?`)) return;
+    if (!(await confirmar(`¿Eliminar "${fila.nombre}" del catálogo?`, { titulo: 'Eliminar discapacidad', textoAceptar: 'Eliminar', peligro: true }))) return;
     setMensaje({ tipo: '', texto: '' });
     try {
       await UserService.deleteDiscapacidad(fila.id);
@@ -69,10 +72,12 @@ export default function DiscapacidadesAdmin() {
     }
   };
 
+  const formRef = useRef(null);
   const editar = (fila) => {
     setEditandoId(fila.id);
     setForm({ nombre: fila.nombre, observacion: fila.observacion || '' });
     setMensaje({ tipo: '', texto: '' });
+    llevarAlFormulario(formRef);
   };
 
   return (
@@ -82,10 +87,11 @@ export default function DiscapacidadesAdmin() {
         <p>Catálogo de discapacidades y condiciones especiales. Se asignan a cada atleta en Atletas → Editar o al preregistrarlo; un atleta puede tener varias.</p>
       </header>
 
-      <form className="discap__form" onSubmit={guardar}>
+      <form ref={formRef} className="discap__form" onSubmit={guardar}>
         <h3>{editandoId ? 'Editar discapacidad' : 'Agregar discapacidad'}</h3>
+        <LeyendaRequeridos />
         <label>
-          <span>Nombre</span>
+          <span>Nombre<Requerido /></span>
           <input type="text" required maxLength={100} value={form.nombre} onChange={(event) => setForm({ ...form, nombre: event.target.value })} placeholder="Ej. Discapacidad visual" />
         </label>
         <label>

@@ -6,6 +6,7 @@
  * ======================================================================================= */
 
 import React, { useState } from 'react';
+import { Requerido } from '../../layout/CamposRequeridos';
 
 // Fechas del resumen en formato dd/mm/aaaa.
 const formatFecha = (iso) => {
@@ -115,7 +116,7 @@ export const PlanSummary = React.memo(({
       {/* SECCIÓN DE ASIGNACIÓN */}
       <div className="form-group">
         <label className="form-label">
-          {readOnly ? 'Asignado Actualmente A:' : 'Asignar Plan A:'}
+          {readOnly ? 'Asignado Actualmente A:' : <>Asignar Plan A:<Requerido /></>}
         </label>
         
         {!readOnly && (

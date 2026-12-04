@@ -376,10 +376,6 @@
   color: var(--text-muted);
 }
 
-.exercises-field-label-required {
-  color: var(--state-danger);
-}
-
 .exercises-form-error {
   background: color-mix(in srgb, var(--state-danger) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--state-danger) 30%, transparent);

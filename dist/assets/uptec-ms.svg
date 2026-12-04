@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94 96" role="img" aria-labelledby="uptec-titulo">
+  <title id="uptec-titulo">UPTEC-MS</title>
+  <!-- Ala izquierda (roja) y derecha (naranja), separadas por una línea fina en el centro -->
+  <polygon points="5,27 46,50 46,92" fill="#DC1214"/>
+  <polygon points="89,27 48,50 48,92" fill="#F8872E"/>
+  <!-- Triángulo azul con "MS" -->
+  <polygon points="15,20 79,20 47,47" fill="#0C6BC5"/>
+  <text x="47" y="34" text-anchor="middle" font-family="'Arial Black', 'Arial', sans-serif" font-weight="900" font-size="14" fill="#FFFFFF">MS</text>
+  <!-- "UPTEC" en naranja con borde oscuro -->
+  <text x="47" y="17" text-anchor="middle" font-family="'Arial Black', 'Arial', sans-serif" font-weight="900" font-size="17" letter-spacing="0.5"
+        fill="#F8872E" stroke="#1B2A4A" stroke-width="0.6" paint-order="stroke">UPTEC</text>
+</svg>

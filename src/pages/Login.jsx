@@ -1,12 +1,14 @@
 // src/pages/Login.jsx
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { authService } from '../api/services/authService';
 import PasswordToggleButton from '../components/auth/PasswordToggleButton';
 import CargaCircular from '../components/layout/CargaCircular';
 import '../styles/pages/Login.css';
+import { Requerido, LeyendaRequeridos } from '../components/layout/CamposRequeridos';
+import { Info } from 'lucide-react';
 
 // ============================================================
 // ANIMACIONES - DOBLE PUERTA
@@ -100,6 +102,12 @@ export default function Login({ setRole }) {
 
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMsg, setNotificationMsg] = useState("");
+  // Un solo temporizador para el aviso flotante: uno nuevo cancela el anterior (antes el de
+  // "Validando credenciales..." cerraba antes de tiempo el aviso siguiente).
+  const temporizadorAviso = useRef(null);
+  // Error del inicio de sesión (contraseña incorrecta, intentos restantes...): queda fijo en el
+  // formulario hasta que se vuelva a escribir el usuario o la contraseña.
+  const [errorLogin, setErrorLogin] = useState('');
 
   const [currentQuote, setCurrentQuote] = useState(0);
 
@@ -205,6 +213,7 @@ export default function Login({ setRole }) {
       ...prev,
       [name]: value
     }));
+    setErrorLogin('');
 
   };
 
@@ -219,18 +228,22 @@ export default function Login({ setRole }) {
 
     setShowNotification(true);
 
-    setTimeout(() => {
+    clearTimeout(temporizadorAviso.current);
+    temporizadorAviso.current = setTimeout(() => {
       setShowNotification(false);
     }, 4000);
 
   };
+
+  useEffect(() => () => clearTimeout(temporizadorAviso.current), []);
 
   useEffect(() => {
     if (!location.state?.sessionExpired) return;
 
     setNotificationMsg('Tu sesión expiró. Inicia sesión nuevamente.');
     setShowNotification(true);
-    setTimeout(() => setShowNotification(false), 4000);
+    clearTimeout(temporizadorAviso.current);
+    temporizadorAviso.current = setTimeout(() => setShowNotification(false), 4000);
     navigate(location.pathname, { replace: true, state: null });
   }, [location.pathname, location.state?.sessionExpired, navigate]);
 
@@ -248,6 +261,7 @@ export default function Login({ setRole }) {
     }
 
     setIsLoading(true);
+    setErrorLogin('');
 
     triggerNotification(
       "Validando credenciales en el portal de Elite Track Club..."
@@ -359,9 +373,10 @@ export default function Login({ setRole }) {
         "La combinación de credenciales no es válida.";
 
 
-      triggerNotification(
-        `Error: ${errorMsg}`
-      );
+      // Fijo en el formulario (antes era un aviso flotante que se borraba en segundos).
+      clearTimeout(temporizadorAviso.current);
+      setShowNotification(false);
+      setErrorLogin(errorMsg);
 
 
     } finally {
@@ -455,6 +470,7 @@ export default function Login({ setRole }) {
               gap: '0.5rem'
             }}
           >
+            <LeyendaRequeridos />
 
 
             {/* ==================================================
@@ -464,7 +480,7 @@ export default function Login({ setRole }) {
             <div className="auth-form-group">
 
               <label className="auth-form-label">
-                Correo electrónico
+                Correo electrónico<Requerido />
               </label>
 
               <input
@@ -490,7 +506,7 @@ export default function Login({ setRole }) {
             <div className="auth-form-group">
 
               <label className="auth-form-label">
-                Contraseña de Control
+                Contraseña de Control<Requerido />
               </label>
 
               <div className="password-input-wrapper">
@@ -521,6 +537,12 @@ export default function Login({ setRole }) {
               </div>
             ) : (
             <>
+            {errorLogin && !cuentaBloqueada && (
+              <div className="auth-alerta-inactiva" role="alert">
+                {errorLogin}
+              </div>
+            )}
+
             {cuentaBloqueada && (
               <div className="auth-alerta-inactiva" role="alert">
                 {bloqueo.mensaje} También puedes pedirle a un administrador del club que la desbloquee.
@@ -594,14 +616,7 @@ export default function Login({ setRole }) {
 
         <div className="hud-toast">
 
-          <span
-            className="material-symbols-outlined"
-            style={{
-              color: 'var(--auth-secondary)'
-            }}
-          >
-            info
-          </span>
+          <Info size={20} style={{ color: 'var(--auth-secondary)' }} aria-hidden="true" />
 
           <span>
             {notificationMsg}

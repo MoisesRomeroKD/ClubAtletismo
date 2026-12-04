@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import CineantropometriaService from '../../../api/services/Cineantropometriaservice';
 import { useApplicationPermissions } from '../../../context/ApplicationPermissionsContext';
 import '../../../styles/components/admin/antropometria/ParametrosAntropometria.css';
+import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
 
 const mensajeError = (error, fallback) => error?.response?.data?.detail || fallback;
 
@@ -50,9 +51,10 @@ function TarjetaEje({ eje, puedeEditar, onGuardado }) {
         <p><span>Indicador</span>{eje.indicador}</p>
       </div>
 
+      <LeyendaRequeridos />
       <div className="param-antro-campos">
         <label>
-          <span>Vale 0 puntos</span>
+          <span>Vale 0 puntos<Requerido /></span>
           <input
             type="number" step="0.01" required disabled={!puedeEditar}
             value={form.minimo}
@@ -60,7 +62,7 @@ function TarjetaEje({ eje, puedeEditar, onGuardado }) {
           />
         </label>
         <label>
-          <span>Vale 100 puntos</span>
+          <span>Vale 100 puntos<Requerido /></span>
           <input
             type="number" step="0.01" required disabled={!puedeEditar}
             value={form.maximo}
@@ -83,7 +85,7 @@ function TarjetaEje({ eje, puedeEditar, onGuardado }) {
           <fieldset key={m.campo} className="param-antro-limite">
             <legend>{m.nombre} ({m.unidad})</legend>
             <label>
-              <span>Mínimo</span>
+              <span>Mínimo<Requerido /></span>
               <input
                 type="number" step="0.01" required disabled={!puedeEditar}
                 min={m.tope.minimo} max={m.tope.maximo}
@@ -92,7 +94,7 @@ function TarjetaEje({ eje, puedeEditar, onGuardado }) {
               />
             </label>
             <label>
-              <span>Máximo</span>
+              <span>Máximo<Requerido /></span>
               <input
                 type="number" step="0.01" required disabled={!puedeEditar}
                 min={m.tope.minimo} max={m.tope.maximo}
@@ -101,7 +103,7 @@ function TarjetaEje({ eje, puedeEditar, onGuardado }) {
               />
             </label>
             <label>
-              <span>Decimales</span>
+              <span>Decimales<Requerido /></span>
               <select
                 disabled={!puedeEditar}
                 value={form.limites[m.campo].decimales}

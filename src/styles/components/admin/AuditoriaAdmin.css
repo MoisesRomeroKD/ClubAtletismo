@@ -52,13 +52,6 @@
   text-transform: uppercase;
 }
 
-.audit-eyebrow > span {
-  background: var(--state-warning);
-  border-radius: 50%;
-  height: 0.4rem;
-  width: 0.4rem;
-}
-
 .audit-eyebrow b {
   background: var(--bg-surface);
   border: 1px solid var(--border-main);

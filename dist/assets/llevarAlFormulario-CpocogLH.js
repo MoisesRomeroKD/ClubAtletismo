@@ -1,0 +1,1 @@
+function e(e){requestAnimationFrame(()=>requestAnimationFrame(()=>{let t=e?.current;t&&(t.scrollIntoView({behavior:`smooth`,block:`start`}),t.querySelector(`input:not([type="hidden"]), select, textarea`)?.focus({preventScroll:!0}))}))}export{e as t};

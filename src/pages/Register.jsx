@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Info } from 'lucide-react';
 import { authService } from '../api/services/authService'; // Importación del servicio
 import PasswordToggleButton from '../components/auth/PasswordToggleButton';
 import CargaCircular from '../components/layout/CargaCircular';
 import '../styles/pages/Register.css';
+import { Requerido, LeyendaRequeridos } from '../components/layout/CamposRequeridos';
 
 // ==========================================================================
 // VARIANTES PARA EL EFECTO DOBLE PUERTA
@@ -477,6 +478,7 @@ export default function Register({ setRole }) {
               gap: '0.5rem'
             }}
           >
+            <LeyendaRequeridos />
 
             {/* ==================================================================
                 PASO 1
@@ -496,7 +498,7 @@ export default function Register({ setRole }) {
 
                 <div className="auth-form-group">
                   <label className="auth-form-label">
-                    Cédula de Identidad
+                    Cédula<Requerido />
                   </label>
 
                   <input
@@ -569,7 +571,7 @@ export default function Register({ setRole }) {
                   }}
                 >
                   <label className="auth-form-label">
-                    Código de Verificación (OTP)
+                    Código de Verificación (OTP)<Requerido />
                   </label>
 
                   <input
@@ -682,7 +684,7 @@ export default function Register({ setRole }) {
                 {/* CONTRASEÑA */}
                 <div className="auth-form-group">
                   <label className="auth-form-label">
-                    Establecer Contraseña
+                    Establecer Contraseña<Requerido />
                   </label>
 
                   <div className="password-input-wrapper">
@@ -712,7 +714,7 @@ export default function Register({ setRole }) {
                   }}
                 >
                   <label className="auth-form-label">
-                    Confirmar Contraseña
+                    Confirmar Contraseña<Requerido />
                   </label>
 
                   <div className="password-input-wrapper">
@@ -784,14 +786,7 @@ export default function Register({ setRole }) {
 
       {showNotification && (
         <div className="hud-toast">
-          <span
-            className="material-symbols-outlined"
-            style={{
-              color: 'var(--auth-secondary, #ff3b30)'
-            }}
-          >
-            info
-          </span>
+          <Info size={20} style={{ color: 'var(--auth-secondary, #ff3b30)' }} aria-hidden="true" />
 
           <span>
             {notificationMsg}

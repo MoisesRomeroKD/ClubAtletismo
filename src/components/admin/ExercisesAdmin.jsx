@@ -3,6 +3,8 @@ import { Search, Plus, Edit2, Trash2, X, Dumbbell } from 'lucide-react';
 import exercisesService from '../../api/services/ExercisesService';
 import '../../styles/components/admin/ExercisesAdmin.css';
 import { notificar } from '../../utils/notificar';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
+import { confirmar } from '../../utils/confirmar';
 
 export default function ExercisesAdmin() {
   const [exercises, setExercises] = useState([]);
@@ -69,7 +71,7 @@ export default function ExercisesAdmin() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar este ejercicio?')) return;
+    if (!(await confirmar('¿Estás seguro de eliminar este ejercicio?', { titulo: 'Eliminar ejercicio', textoAceptar: 'Eliminar', peligro: true }))) return;
 
     try {
       await exercisesService.delete(id);
@@ -236,9 +238,10 @@ export default function ExercisesAdmin() {
             </div>
             <form onSubmit={handleSubmit}>
               <div className="exercises-modal-body">
+                <LeyendaRequeridos />
                 <div className="exercises-field">
                   <label htmlFor="nombre">
-                    Nombre <span className="exercises-field-label-required">*</span>
+                    Nombre<Requerido />
                   </label>
                   <input
                     id="nombre"

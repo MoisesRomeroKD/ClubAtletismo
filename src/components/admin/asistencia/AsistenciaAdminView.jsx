@@ -760,13 +760,23 @@ const DashboardView = ({
 export default function AsistenciaAdminView({ activeSection = 'asistencia_general' }) {
   const [dashboardData, setDashboardData] = useState(null);
   const [loadError, setLoadError] = useState(false);
+  const [selectedPeriod, setSelectedPeriod] = useState('6meses');
+  // Solo se piden las asistencias del período elegido y del anterior (para la tendencia),
+  // no todo el historial. Al cambiar de período se vuelven a pedir.
+  const desdePeriodo = useMemo(() => {
+    const { previousStart } = getPeriodBounds(selectedPeriod);
+    const inicioAno = new Date(new Date().getFullYear(), 0, 1);
+    const desde = previousStart < inicioAno ? previousStart : inicioAno;
+    const dosDigitos = (n) => String(n).padStart(2, '0');
+    return `${desde.getFullYear()}-${dosDigitos(desde.getMonth() + 1)}-${dosDigitos(desde.getDate())}`;
+  }, [selectedPeriod]);
   useEffect(() => {
     let active = true;
-    UserService.getAnalisisAsistenciaAdmin()
-      .then((data) => { if (active) setDashboardData(data); })
+    UserService.getAnalisisAsistenciaAdmin(desdePeriodo)
+      .then((data) => { if (active) { setDashboardData(data); setLoadError(false); } })
       .catch(() => { if (active) setLoadError(true); });
     return () => { active = false; };
-  }, []);
+  }, [desdePeriodo]);
 
   const realAthletes = useMemo(() => (dashboardData?.athletes || []).map((athlete) => ({
     ...athlete,
@@ -827,7 +837,6 @@ export default function AsistenciaAdminView({ activeSection = 'asistencia_genera
   const selectedAthlete = estadoVista.athleteId;
 
   const [navContext, setNavContext] = useState({ type: 'global', value: null });
-  const [selectedPeriod, setSelectedPeriod] = useState('6meses');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchState, setSearchState] = useState('idle');

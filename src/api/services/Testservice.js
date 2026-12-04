@@ -7,7 +7,6 @@ const TestService = {
   getPruebas: async (params = {}) => (await podApi.get(`${BASE}/pruebas/`, { params })).data,
   createPrueba: async (data) => (await podApi.post(`${BASE}/pruebas/`, data)).data,
   updatePrueba: async (id, data) => (await podApi.patch(`${BASE}/pruebas/${id}/`, data)).data,
-  getAplicacionesPrueba: async (id) => (await podApi.get(`${BASE}/pruebas/${id}/aplicaciones/`)).data,
 
   getTests: async (params = {}) => (await podApi.get(`${BASE}/tests/`, { params })).data,
   createTest: async (data) => (await podApi.post(`${BASE}/tests/`, data)).data,

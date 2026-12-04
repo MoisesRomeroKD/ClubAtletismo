@@ -4,6 +4,7 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import podApi from '../api/podApi';
 import '../styles/components/admin/asistencia/RegistroAsistencia.css';
 import { notificar } from '../utils/notificar';
+import { Requerido, LeyendaRequeridos } from './layout/CamposRequeridos';
 
 const attendanceApi = '/v1/asistencias/';
 const PAGE_SIZE = 15;
@@ -405,6 +406,8 @@ export default function RegistroAsistencia({ soloMisSubareas = false }) {
         )}
 
         {!isLoading && pageData.results.length > 0 && (
+          <>
+          <LeyendaRequeridos />
           <ul className="registro-asistencia__athlete-list">
             {pageData.results.map((athlete) => (
               <li
@@ -438,7 +441,7 @@ export default function RegistroAsistencia({ soloMisSubareas = false }) {
                     {athlete.pendiente ? 'Pendiente hoy' : athlete.estado_asistencia_hoy}
                   </span>
                   <div className={`registro-asistencia__field registro-asistencia__field--status ${attendanceStatuses[athlete.fila_id] === 'Justificado' ? 'has-justification' : ''}`}>
-                    <label htmlFor={`attendance-status-${athlete.fila_id}`}>Estado</label>
+                    <label htmlFor={`attendance-status-${athlete.fila_id}`}>Estado<Requerido /></label>
                     <select
                       id={`attendance-status-${athlete.fila_id}`}
                       value={attendanceStatuses[athlete.fila_id] || (athlete.turno_abierto ? 'Presente' : 'Ausente')}
@@ -453,7 +456,7 @@ export default function RegistroAsistencia({ soloMisSubareas = false }) {
                     </select>
                     {attendanceStatuses[athlete.fila_id] === 'Justificado' && (
                       <div className="registro-asistencia__justification">
-                        <label htmlFor={`attendance-detail-${athlete.fila_id}`}>Detalle de la justificación *</label>
+                        <label htmlFor={`attendance-detail-${athlete.fila_id}`}>Detalle de la justificación<Requerido /></label>
                         <textarea
                           id={`attendance-detail-${athlete.fila_id}`}
                           placeholder="Escriba el motivo de la justificación..."
@@ -479,6 +482,7 @@ export default function RegistroAsistencia({ soloMisSubareas = false }) {
               </li>
             ))}
           </ul>
+          </>
         )}
 
         <div className="registro-asistencia__pagination registro-asistencia__pagination--bottom" aria-label="Paginación">

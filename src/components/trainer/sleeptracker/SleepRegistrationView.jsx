@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Shield, CheckCircle, ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import '../../../styles/components/trainer/SleepModuleTheme.css';
 import '../../../styles/components/trainer/SleepRegistrationView.css';
+import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
 
 const QUALITY_LABELS = {
   1: '1 · Pésimo descanso (Fatiga severa / Sin recuperación)',
@@ -198,9 +199,10 @@ export default function SleepRegistrationView({
 
           {/* Sección de Entrada de Datos de Sueño */}
           <div className="sl-sleep-input-section">
+            <LeyendaRequeridos />
             <div className="sl-sleep-input-header">
               <label className="sl-form-label sl-form-label--prominent" htmlFor="sleep-quality-range">
-                Calidad del Sueño (Escala 1 al 10)
+                Calidad del Sueño (Escala 1 al 10)<Requerido />
               </label>
               <div
                 className="sl-quality-display-badge"

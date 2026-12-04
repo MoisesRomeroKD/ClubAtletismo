@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../api/services/authService';
 import PasswordToggleButton from '../components/auth/PasswordToggleButton';
 import '../styles/pages/Register.css';
+import { Requerido, LeyendaRequeridos } from '../components/layout/CamposRequeridos';
+import { Info } from 'lucide-react';
 
 /*
  * OLVIDÉ MI CONTRASEÑA (desde el login)
@@ -227,12 +229,13 @@ export default function RecuperarPassword() {
           </div>
 
           <form onSubmit={guardarPassword} style={columna}>
+            <LeyendaRequeridos />
             {/* PASO 1 */}
             {paso === 1 && (
               <div style={columna}>
                 <div className="register-step-indicator">PASO 1 DE 3 // IDENTIFICA TU CUENTA</div>
                 <div className="auth-form-group">
-                  <label className="auth-form-label" htmlFor="recuperar-identificador">Correo o cédula</label>
+                  <label className="auth-form-label" htmlFor="recuperar-identificador">Correo o cédula<Requerido /></label>
                   <input
                     id="recuperar-identificador"
                     type="text"
@@ -270,7 +273,7 @@ export default function RecuperarPassword() {
                   El código vence en 10 minutos y tiene 5 intentos.
                 </p>
                 <div className="auth-form-group" style={{ marginBottom: '1.5rem' }}>
-                  <label className="auth-form-label" htmlFor="recuperar-codigo">Código de verificación (OTP)</label>
+                  <label className="auth-form-label" htmlFor="recuperar-codigo">Código de verificación (OTP)<Requerido /></label>
                   <input
                     id="recuperar-codigo"
                     type="text"
@@ -319,7 +322,7 @@ export default function RecuperarPassword() {
               <div style={columna}>
                 <div className="register-step-indicator">PASO 3 DE 3 // CONTRASEÑA NUEVA</div>
                 <div className="auth-form-group">
-                  <label className="auth-form-label" htmlFor="recuperar-password">Contraseña nueva</label>
+                  <label className="auth-form-label" htmlFor="recuperar-password">Contraseña nueva<Requerido /></label>
                   <div className="password-input-wrapper">
                     <input
                       id="recuperar-password"
@@ -335,7 +338,7 @@ export default function RecuperarPassword() {
                   </div>
                 </div>
                 <div className="auth-form-group" style={{ marginBottom: '2rem' }}>
-                  <label className="auth-form-label" htmlFor="recuperar-confirmar">Confirmar contraseña</label>
+                  <label className="auth-form-label" htmlFor="recuperar-confirmar">Confirmar contraseña<Requerido /></label>
                   <div className="password-input-wrapper">
                     <input
                       id="recuperar-confirmar"
@@ -370,7 +373,7 @@ export default function RecuperarPassword() {
 
       {notificacion && (
         <div className="hud-toast" role="status">
-          <span className="material-symbols-outlined" style={{ color: 'var(--auth-secondary, #ff3b30)' }}>info</span>
+          <Info size={20} style={{ color: 'var(--auth-secondary, #ff3b30)' }} aria-hidden="true" />
           <span>{notificacion}</span>
         </div>
       )}

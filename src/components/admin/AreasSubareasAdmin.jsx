@@ -14,6 +14,7 @@ import {
 import UserService from '../../api/services/Userservice';
 import { useApplicationPermissions } from '../../context/ApplicationPermissionsContext';
 import '../../styles/components/admin/AreasSubareasAdmin.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 
 const asList = (response) => {
   if (Array.isArray(response)) return response;
@@ -414,9 +415,10 @@ export default function AreasSubareasAdmin() {
 
             <form onSubmit={handleSubmit}>
               <div className="area-admin-modal-body">
+                <LeyendaRequeridos />
                 {activeForm === 'subarea' && !editingId && (
                   <label className="area-admin-field">
-                    <span>Área</span>
+                    <span>Área<Requerido /></span>
                     <select
                       onChange={(event) => setFormAreaId(event.target.value)}
                       required
@@ -432,7 +434,7 @@ export default function AreasSubareasAdmin() {
                   </label>
                 )}
                 <label className="area-admin-field">
-                  <span>Nombre</span>
+                  <span>Nombre<Requerido /></span>
                   <input
                     autoFocus
                     maxLength={100}

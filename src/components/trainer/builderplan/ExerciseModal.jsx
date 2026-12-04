@@ -7,6 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Icons } from './Icons';
+import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
 
 /**
  * Componente ExerciseModal
@@ -99,8 +100,9 @@ export const ExerciseModal = React.memo(({ open, onClose, onSave, initialData, e
 
         {/* CUERPO DEL MODAL CON CAMPOS FORMULARIO */}
         <div className="modal-body">
+          <LeyendaRequeridos />
           <div className="form-group">
-            <label className="form-label">Ejercicio del catálogo</label>
+            <label className="form-label">Ejercicio del catálogo<Requerido /></label>
             <select
               name="exerciseId"
               className="form-control"
@@ -135,11 +137,11 @@ export const ExerciseModal = React.memo(({ open, onClose, onSave, initialData, e
 
           <div className="form-grid">
             <div className="form-group">
-              <label className="form-label">Series</label>
+              <label className="form-label">Series<Requerido /></label>
               <input type="number" name="sets" min="1" step="1" required className="form-control" value={exerciseDetails.sets} onChange={handleChange} />
             </div>
             <div className="form-group">
-              <label className="form-label">Repeticiones / Distancia</label>
+              <label className="form-label">Repeticiones / Distancia<Requerido /></label>
               <input type="number" name="reps" min="1" step="1" required className="form-control" value={exerciseDetails.reps} onChange={handleChange} />
             </div>
             <div className="form-group">

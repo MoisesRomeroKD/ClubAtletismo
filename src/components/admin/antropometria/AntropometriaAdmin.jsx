@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Plus, SlidersHorizontal, X } from 'lucide-react';
 import { Legend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts';
 import CineantropometriaService from '../../../api/services/Cineantropometriaservice';
 import UserService from '../../../api/services/Userservice';
 import { useApplicationPermissions } from '../../../context/ApplicationPermissionsContext';
 import '../../../styles/components/admin/antropometria/AntropometriaAdmin.css';
 import { notificar } from '../../../utils/notificar';
+import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
+import { confirmar } from '../../../utils/confirmar';
 
 // Hoy en hora de Caracas: las fechas que se programan son desde hoy en adelante.
 const hoyCaracas = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
@@ -158,13 +160,14 @@ function FormularioMediciones({ medicionId, atleta, medicionesPorEje, onGuardado
   return (
     <form className="antro-adm-form-medicion" onSubmit={guardar}>
       <p className="antro-adm-muted">Mediciones de {atleta.nombre} {atleta.apellido}</p>
+      <LeyendaRequeridos />
       <div className="antro-adm-form-ejes">
         {Object.entries(medicionesPorEje).map(([eje, config]) => (
           <fieldset key={eje}>
             <legend>{EJES.find(([id]) => id === eje)?.[1] || eje}</legend>
             {config.campos.map(([campo, nombre, unidad, limites]) => (
               <label key={campo}>
-                <span>{nombre} ({unidad}){limites && ` · ${limites.minimo} a ${limites.maximo}`}</span>
+                <span>{nombre} ({unidad})<Requerido />{limites && ` · ${limites.minimo} a ${limites.maximo}`}</span>
                 <input
                   type="number" inputMode="decimal" required
                   min={limites?.minimo ?? 0} max={limites?.maximo} step={pasoDe(limites?.decimales ?? 2)}
@@ -186,6 +189,69 @@ function FormularioMediciones({ medicionId, atleta, medicionesPorEje, onGuardado
 }
 
 /* ---------------- Detalle de una medición programada ---------------- */
+/* ---------------- Reprogramar a quienes no se midieron (medición realizada) ----------------
+   Crea una medición de recuperación en otra fecha solo para ellos, hasta 3 meses después de la original. */
+function ReprogramarMedicion({ medicion, onReprogramado }) {
+  const [elegidos, setElegidos] = useState(() => medicion.sin_medir.map((fila) => fila.atleta_id));
+  const [fecha, setFecha] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState('');
+  const limite = medicion.limite_reprogramar;
+  const plazoVencido = hoyCaracas() > limite;
+
+  const alternar = (atletaId) => {
+    setElegidos((actual) => (actual.includes(atletaId) ? actual.filter((id) => id !== atletaId) : [...actual, atletaId]));
+  };
+
+  const enviar = async (event) => {
+    event.preventDefault();
+    setGuardando(true);
+    setError('');
+    try {
+      await CineantropometriaService.reprogramarMedicion(medicion.id, { atletas: elegidos, fecha });
+      notificar(`Recuperación programada para el ${formatFecha(fecha)}.`, { tipo: 'exito' });
+      onReprogramado();
+    } catch (err) {
+      setError(mensajeError(err, 'No se pudo reprogramar.'));
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <form className="antro-adm-reprogramar" onSubmit={enviar}>
+      <h4>Reprogramar a quienes no se midieron</h4>
+      {plazoVencido ? (
+        <p className="antro-adm-muted">
+          El plazo para recuperar esta medición venció el {formatFecha(limite)} (3 meses después de la medición).
+        </p>
+      ) : (
+        <>
+          <LeyendaRequeridos />
+          <div className="antro-adm-reprogramar-lista">
+            {medicion.sin_medir.map((fila) => (
+              <label key={fila.atleta_id} className="antro-adm-reprogramar-atleta">
+                <input type="checkbox" checked={elegidos.includes(fila.atleta_id)} onChange={() => alternar(fila.atleta_id)} />
+                <span>{fila.nombre} {fila.apellido} · Cédula {fila.cedula}</span>
+              </label>
+            ))}
+          </div>
+          <label className="antro-adm-reprogramar-fecha">
+            <span>Fecha de recuperación<Requerido /></span>
+            <input type="date" value={fecha} min={hoyCaracas()} max={limite} onChange={(event) => setFecha(event.target.value)} required />
+            <small>A más tardar el {formatFecha(limite)} (3 meses después de la medición).</small>
+          </label>
+          {error && <p className="antro-adm-error" role="alert">{error}</p>}
+          <button type="submit" className="antro-adm-btn" disabled={guardando || !elegidos.length || !fecha}>
+            <CalendarClock size={16} aria-hidden="true" />
+            {guardando ? 'Guardando...' : `Reprogramar (${elegidos.length})`}
+          </button>
+        </>
+      )}
+    </form>
+  );
+}
+
 function DetalleMedicion({ medicionId, puedeRegistrar, onVolver }) {
   const [detalle, setDetalle] = useState({ id: null, version: -1, data: null, error: '' });
   const [recarga, setRecarga] = useState(0);
@@ -213,7 +279,7 @@ function DetalleMedicion({ medicionId, puedeRegistrar, onVolver }) {
       </button>
       <div className="antro-adm-detalle-head">
         <div>
-          <h3>Medición · {medicion.area_nombre} · {medicion.subarea_nombre}</h3>
+          <h3>{medicion.es_recuperacion ? 'Recuperación' : 'Medición'} · {medicion.area_nombre} · {medicion.subarea_nombre}</h3>
           <p>{formatFecha(medicion.fecha)} · {medicion.evaluados} de {medicion.convocados.length} atletas registrados</p>
           {medicion.observaciones && <p className="antro-adm-observaciones">{medicion.observaciones}</p>}
         </div>
@@ -261,6 +327,9 @@ function DetalleMedicion({ medicionId, puedeRegistrar, onVolver }) {
       {editable && pendientes === 0 && medicion.estado === 'programada' && (
         <p className="antro-adm-ok">Todos los convocados están registrados. Puedes marcar la medición como realizada desde la lista.</p>
       )}
+      {puedeRegistrar && medicion.estado === 'realizada' && medicion.sin_medir?.length > 0 && (
+        <ReprogramarMedicion key={medicion.id} medicion={medicion} onReprogramado={() => setRecarga((n) => n + 1)} />
+      )}
     </section>
   );
 }
@@ -305,7 +374,7 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
   };
 
   const cambiarEstado = async (medicion, estado, pregunta) => {
-    if (pregunta && !window.confirm(pregunta)) return;
+    if (pregunta && !(await confirmar(pregunta, { titulo: 'Confirmar cambio' }))) return;
     setError('');
     try {
       await CineantropometriaService.updateMedicion(medicion.id, { estado });
@@ -327,7 +396,14 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
       </button>
       {puedeEditar && medicion.estado === 'programada' && (
         <>
-          <button type="button" className="antro-adm-btn antro-adm-btn--chico antro-adm-btn--ghost" onClick={() => cambiarEstado(medicion, 'realizada')}>
+          {/* Realizada sin ningún dato no tiene sentido: primero se registra al menos un atleta. */}
+          <button
+            type="button"
+            className="antro-adm-btn antro-adm-btn--chico antro-adm-btn--ghost"
+            onClick={() => cambiarEstado(medicion, 'realizada')}
+            disabled={!medicion.evaluados}
+            title={medicion.evaluados ? undefined : 'Registra al menos un atleta antes de marcarla realizada'}
+          >
             Marcar realizada
           </button>
           <button
@@ -338,6 +414,13 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
             Cancelar
           </button>
         </>
+      )}
+      {/* Reprogramar solo si alguien no se midió (y aún no tiene recuperación). */}
+      {puedeEditar && medicion.estado === 'realizada' && medicion.por_reprogramar > 0 && (
+        <button type="button" className="antro-adm-btn antro-adm-btn--chico antro-adm-btn--ghost" onClick={() => setDetalleId(medicion.id)}>
+          <CalendarClock size={15} aria-hidden="true" />
+          Reprogramar
+        </button>
       )}
     </div>
   );
@@ -391,9 +474,10 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
       {form && (
         <form className="antro-adm-panel" onSubmit={programar}>
           <h3>Programar medición</h3>
+          <LeyendaRequeridos />
           <div className="antro-adm-form-grid">
             <label>
-              <span>Subárea</span>
+              <span>Subárea<Requerido /></span>
               <select value={form.subarea} onChange={(event) => setForm({ ...form, subarea: event.target.value })} required>
                 <option value="">Selecciona una subárea</option>
                 {subareas.map((subarea) => (
@@ -404,7 +488,7 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
               </select>
             </label>
             <label>
-              <span>Fecha</span>
+              <span>Fecha<Requerido /></span>
               <input type="date" value={form.fecha} min={hoyCaracas()} onChange={(event) => setForm({ ...form, fecha: event.target.value })} required />
             </label>
             <label className="antro-adm-form-ancho">
@@ -439,7 +523,7 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
                 {lista.filas.map((medicion) => (
                   <tr key={medicion.id}>
                     <td className="antro-adm-fuerte">{formatFecha(medicion.fecha)}</td>
-                    <td>{medicion.subarea_nombre}</td>
+                    <td>{medicion.subarea_nombre}{medicion.es_recuperacion && <small className="antro-adm-recuperacion">Recuperación</small>}</td>
                     <td><EstadoBadge estado={medicion.estado} label={medicion.estado_label} /></td>
                     <td>{medicion.evaluados}</td>
                     <td>{acciones(medicion)}</td>
@@ -453,7 +537,7 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
               {lista.filas.map((medicion) => (
                 <article className="antro-adm-card" key={medicion.id}>
                   <div className="antro-adm-card-head">
-                    <h4>{medicion.subarea_nombre}</h4>
+                    <h4>{medicion.subarea_nombre}{medicion.es_recuperacion && <small className="antro-adm-recuperacion">Recuperación</small>}</h4>
                     <EstadoBadge estado={medicion.estado} label={medicion.estado_label} />
                   </div>
                   <dl>
@@ -843,7 +927,7 @@ function DatosRegistrados({ subareas }) {
 // Con el permiso registrar_cineantropometria el administrador programa mediciones y registra los
 // datos de los atletas en cualquier subárea (5.2, 5.5, CU-24 y CU-25); sin él, solo consulta.
 const SECCIONES = {
-  programar: { titulo: 'Mediciones' },
+  programar: { titulo: 'Mediciones cineantropométricas' },
   datos: { titulo: 'Análisis' },
 };
 
@@ -866,9 +950,6 @@ export default function AntropometriaAdmin({ seccion = 'programar' }) {
     <div className="antro-adm">
       <header className="antro-adm-header">
         <h2>{actual.titulo}</h2>
-        {puedeRegistrar && seccion !== 'datos' && (
-          <p>Agenda mediciones en cualquier subárea y registra los datos de cada atleta convocado.</p>
-        )}
       </header>
       {subareas.error && <p className="antro-adm-error" role="alert">{subareas.error}</p>}
       {seccion === 'datos' ? (

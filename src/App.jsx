@@ -15,6 +15,7 @@ import AppRoutes from "./routes/AppRoutes";
 import ConnectivityBanner from "./components/layout/ConnectivityBanner";
 import ServidorIniciando from "./components/layout/ServidorIniciando";
 import Notificaciones from "./components/layout/Notificaciones";
+import DialogoConfirmacion from "./components/layout/DialogoConfirmacion";
 
 import TopbarPublic from "./components/layout/public/TopbarPublic";
 import SidebarPublic from "./components/layout/public/SidebarPublic";
@@ -155,20 +156,29 @@ export default function App() {
      SINCRONIZACIÓN DEL ROL (EVENTO STORAGE MULTI-PESTAÑA)
      ========================================================== */
   useEffect(() => {
-    const syncRole = () => {
-      const stored = localStorage.getItem('user_role');
+    // Solo LEE: nunca borra datos de la sesión. Al iniciar sesión en otra pestaña los datos se guardan
+    // uno por uno (primero el token, después el rol); si aquí se borraba lo que parecía incompleto, se
+    // borraba el token recién guardado y la pestaña donde se inició sesión volvía al login.
+    const syncRole = (evento) => {
+      const clavesDeSesion = ['token', 'refresh_token', 'user_role'];
+      if (evento?.key && !clavesDeSesion.includes(evento.key)) return;
+
+      const stored = rolValido(localStorage.getItem('user_role'));
       const storedToken = localStorage.getItem('token');
 
-      if (!rolValido(stored) || !storedToken) {
-        if (stored) localStorage.removeItem('user_role');
-        if (storedToken) localStorage.removeItem('token');
-        setRoleState(null);
+      // Sesión completa (se inició en otra pestaña): se entra también aquí.
+      if (stored && storedToken) {
+        setRoleState(stored);
         setCurrentAction("home");
         return;
       }
 
-      setRoleState(rolValido(stored));
-      setCurrentAction("home");
+      // Sesión cerrada en otra pestaña (ya no queda ningún dato): se sale también aquí.
+      if (clavesDeSesion.every((clave) => !localStorage.getItem(clave))) {
+        setRoleState(null);
+        setCurrentAction("home");
+      }
+      // A medio guardar o a medio borrar: se espera al siguiente evento.
     };
 
     window.addEventListener('storage', syncRole);
@@ -211,6 +221,7 @@ export default function App() {
         <ConnectivityBanner />
         <ServidorIniciando />
         <Notificaciones />
+        <DialogoConfirmacion />
         <Router>
           <ApplicationPermissionsProvider role={role}>
             <AppContent

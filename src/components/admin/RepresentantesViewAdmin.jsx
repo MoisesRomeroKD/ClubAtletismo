@@ -4,6 +4,7 @@ import { Eye, SlidersHorizontal, X } from 'lucide-react';
 import UserService from '../../api/services/Userservice';
 import { useApplicationPermissions } from '../../context/ApplicationPermissionsContext';
 import '../../styles/components/admin/RepresentantesViewAdmin.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 
 // Reglas de formato al editar (las mismas que valida el backend).
 const SOLO_LETRAS = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]/g;
@@ -90,7 +91,7 @@ function EditarRepresentanteForm({ representante, onCancel, onGuardado }) {
     const texto = aviso(nombre);
     return (
       <div className="representantes-drawer-campo">
-        <label htmlFor={`representante-${nombre}`}>{etiqueta}</label>
+        <label htmlFor={`representante-${nombre}`}>{etiqueta}{props.required && <Requerido />}</label>
         <input
           id={`representante-${nombre}`}
           value={form[nombre]}
@@ -108,10 +109,11 @@ function EditarRepresentanteForm({ representante, onCancel, onGuardado }) {
   return (
     <form className="representantes-drawer-form" onSubmit={handleSubmit} noValidate>
       <div className="representantes-drawer-cuerpo">
-        {campo('nombres', 'Nombres', { type: 'text', maxLength: 60 })}
-        {campo('apellidos', 'Apellidos', { type: 'text', maxLength: 60 })}
-        {campo('cedula', 'Cédula', { type: 'text', inputMode: 'numeric', placeholder: 'Ej. 12345678' })}
-        {campo('telefono', 'Teléfono', { type: 'tel', inputMode: 'numeric', placeholder: 'Ej. 04141234567' })}
+        <LeyendaRequeridos />
+        {campo('nombres', 'Nombres', { type: 'text', maxLength: 60, required: true })}
+        {campo('apellidos', 'Apellidos', { type: 'text', maxLength: 60, required: true })}
+        {campo('cedula', 'Cédula', { type: 'text', inputMode: 'numeric', placeholder: 'Ej. 12345678', required: true })}
+        {campo('telefono', 'Teléfono', { type: 'tel', inputMode: 'numeric', placeholder: 'Ej. 04141234567', required: true })}
         <p className="representantes-drawer-nota">La relación con cada atleta (madre, padre...) se cambia desde el perfil del atleta.</p>
       </div>
 

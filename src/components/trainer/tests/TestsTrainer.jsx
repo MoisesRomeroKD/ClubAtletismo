@@ -1,13 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, Ban, CalendarClock, ClipboardPen, Eye, Pencil, PencilLine, Plus, SlidersHorizontal, X } from 'lucide-react';
 import TestService from '../../../api/services/Testservice';
 import UserService from '../../../api/services/Userservice';
 import { useApplicationPermissions } from '../../../context/ApplicationPermissionsContext';
 import '../../../styles/components/trainer/TestsTrainer.css';
 import { notificar } from '../../../utils/notificar';
+import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
+import { confirmar } from '../../../utils/confirmar';
+import { llevarAlFormulario } from '../../../utils/llevarAlFormulario';
 
 // Hoy en hora de Caracas: las fechas que se programan son desde hoy en adelante.
+// Icono del botón principal de cada test, según lo que hace.
+const iconoPlanilla = (texto) => {
+  if (texto === 'Ver resultados') return <Eye size={15} aria-hidden="true" />;
+  if (texto === 'Rectificar') return <PencilLine size={15} aria-hidden="true" />;
+  return <ClipboardPen size={15} aria-hidden="true" />;
+};
 const hoyCaracas = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
 
 const PAGE_SIZE = 15;
@@ -123,6 +132,11 @@ function PlanillaTest({ testId, onVolver }) {
   const [finalizando, setFinalizando] = useState(false);
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [recarga, setRecarga] = useState(0);
+  // Lo último guardado en el servidor (al día, sin esperar al render) y los guardados en curso por atleta:
+  // "Finalizar" espera a que terminen antes de contar quién falta (si no, el test se cerraba antes de
+  // que llegara el último resultado y el servidor lo rechazaba).
+  const guardadosRef = useRef({});
+  const pendientes = useRef(new Map());
 
   useEffect(() => {
     let activo = true;
@@ -133,6 +147,7 @@ function PlanillaTest({ testId, onVolver }) {
         setDetalle({ id: testId, data, error: '' });
         setValores(iniciales);
         setGuardados(iniciales);
+        guardadosRef.current = iniciales;
         setEstadoFila({});
       })
       .catch((error) => { if (activo) setDetalle({ id: testId, data: null, error: mensajeError(error, 'No se pudo cargar el test.') }); });
@@ -158,12 +173,14 @@ function PlanillaTest({ testId, onVolver }) {
   const columnaEstado = editable || test.convocados.some(recuperaHoy);
   const actualDe = (atletaId) => valores[atletaId] || filaVacia;
 
-  const guardarFila = async (atletaId, fila) => {
-    if (guardados[atletaId] && mismaFila(guardados[atletaId], fila)) return;
+  // Guarda una fila; devuelve true si quedó guardada (o no había cambios) y false si hubo error.
+  const guardarFilaAhora = async (atletaId, fila) => {
+    const guardadaAntes = guardadosRef.current[atletaId];
+    if (guardadaAntes && mismaFila(guardadaAntes, fila)) return true;
     const errorLimite = fila.ausente ? '' : errorDeLimites(fila.valor, test);
     if (errorLimite) {
       setEstadoFila((prev) => ({ ...prev, [atletaId]: { tipo: 'error', texto: errorLimite } }));
-      return;
+      return false;
     }
     setEstadoFila((prev) => ({ ...prev, [atletaId]: { tipo: 'guardando', texto: 'Guardando...' } }));
     try {
@@ -172,11 +189,25 @@ function PlanillaTest({ testId, onVolver }) {
         ausente: fila.ausente,
         observacion: fila.observacion,
       });
-      setGuardados((prev) => ({ ...prev, [atletaId]: valoresDeFila(guardada) }));
+      guardadosRef.current = { ...guardadosRef.current, [atletaId]: valoresDeFila(guardada) };
+      setGuardados(guardadosRef.current);
       setEstadoFila((prev) => ({ ...prev, [atletaId]: { tipo: 'ok', texto: 'Guardado' } }));
+      return true;
     } catch (error) {
       setEstadoFila((prev) => ({ ...prev, [atletaId]: { tipo: 'error', texto: mensajeError(error, 'No se guardó') } }));
+      return false;
     }
+  };
+
+  // Los guardados de un mismo atleta van en fila (uno detrás del otro), y quedan anotados como pendientes.
+  const guardarFila = (atletaId, fila) => {
+    const anterior = pendientes.current.get(atletaId) || Promise.resolve(true);
+    const tarea = anterior.then(() => guardarFilaAhora(atletaId, fila));
+    pendientes.current.set(atletaId, tarea);
+    tarea.finally(() => {
+      if (pendientes.current.get(atletaId) === tarea) pendientes.current.delete(atletaId);
+    });
+    return tarea;
   };
 
   const cambiar = (atletaId, campo, valor) => {
@@ -196,12 +227,30 @@ function PlanillaTest({ testId, onVolver }) {
   }).length;
 
   const finalizar = async () => {
-    const aviso = sinResultado
-      ? `Hay ${sinResultado} atleta(s) sin resultado ni marcados como ausentes. ¿Finalizar el test de todas formas?`
-      : '¿Finalizar el test? Después solo se podrán corregir los resultados con el permiso de corregir resultados, hasta una semana después de su fecha.';
-    if (!window.confirm(aviso)) return;
     setFinalizando(true);
     setMensaje({ tipo: '', texto: '' });
+    // Primero se guarda lo escrito (el clic en Finalizar llega antes de que termine de guardarse el último
+    // resultado) y se espera a los guardados en curso; recién entonces se cuenta quién falta.
+    const filasEditables = test.convocados.filter(editableFila);
+    const guardadas = await Promise.all(
+      filasEditables.map((fila) => guardarFila(fila.atleta_id, actualDe(fila.atleta_id))),
+    );
+    if (guardadas.includes(false)) {
+      setFinalizando(false);
+      setMensaje({ tipo: 'error', texto: 'Hay resultados que no se pudieron guardar (en rojo). Corrígelos antes de finalizar.' });
+      return;
+    }
+    const faltan = test.convocados.filter((fila) => {
+      const guardada = guardadosRef.current[fila.atleta_id] || filaVacia;
+      return !guardada.ausente && guardada.valor === '';
+    }).length;
+    const aviso = faltan
+      ? `Hay ${faltan} atleta(s) sin resultado ni marcados como ausentes. ¿Finalizar el test de todas formas?`
+      : '¿Finalizar el test? Después solo se podrán corregir los resultados con el permiso de corregir resultados, hasta una semana después de su fecha.';
+    if (!(await confirmar(aviso, { titulo: 'Finalizar test', textoAceptar: 'Finalizar', peligro: Boolean(faltan) }))) {
+      setFinalizando(false);
+      return;
+    }
     try {
       await TestService.finalizarTest(testId);
       setMensaje({ tipo: 'ok', texto: 'Test finalizado.' });
@@ -475,10 +524,11 @@ function CrearTest({ pruebas, subareas, onCreado, onCancelar }) {
   return (
     <form className="tests-ent-panel tests-ent-form" onSubmit={enviar}>
       <h3>Asignar test</h3>
+      <LeyendaRequeridos />
       {avisoSinPruebas && <p className="tests-ent-error" role="alert">{avisoSinPruebas}</p>}
       <div className="tests-ent-form-grid">
         <label>
-          <span>Subárea</span>
+          <span>Subárea<Requerido /></span>
           <select value={form.subarea} onChange={(event) => cambiarSubarea(event.target.value)} required>
             <option value="">Selecciona una subárea</option>
             {subareas.map((subarea) => (
@@ -489,7 +539,7 @@ function CrearTest({ pruebas, subareas, onCreado, onCancelar }) {
           </select>
         </label>
         <label>
-          <span>Prueba</span>
+          <span>Prueba<Requerido /></span>
           <select value={form.prueba} onChange={(event) => setForm({ ...form, prueba: event.target.value })} required disabled={!form.subarea}>
             <option value="">
               {!form.subarea ? 'Primero elige la subárea' : pruebasDelArea.length ? 'Selecciona una prueba' : 'No hay pruebas de esta área'}
@@ -500,14 +550,14 @@ function CrearTest({ pruebas, subareas, onCreado, onCancelar }) {
           </select>
         </label>
         <label>
-          <span>Fecha</span>
+          <span>Fecha<Requerido /></span>
           <input type="date" value={form.fecha} min={hoyCaracas()} onChange={(event) => setForm({ ...form, fecha: event.target.value })} required />
         </label>
       </div>
 
       <div className="tests-ent-atletas">
         <div className="tests-ent-atletas-head">
-          <strong>Atletas de la subárea</strong>
+          <strong>Atletas de la subárea<Requerido /></strong>
           {elegibles.length > 0 && (
             <label className="tests-ent-check">
               <input type="checkbox" checked={todosMarcados} onChange={alternarTodos} />
@@ -554,18 +604,22 @@ function CrearTest({ pruebas, subareas, onCreado, onCancelar }) {
   );
 }
 
-/* ---------------- Rectificar un test programado (permiso editar_test) ---------------- */
+/* ---------------- Editar o reprogramar un test aún no finalizado (permiso editar_test) ----------------
+   Cambia fecha, prueba, observaciones o atletas. Si todavía no llegó su fecha es "Editar"; si ya está vencido es
+   "Reprogramar" y obliga a una fecha nueva. Corregir un resultado de un test finalizado es "Rectificar". */
 function EditarTest({ test, pruebas, subareas, onGuardado, onCancelar }) {
   const [detalle, setDetalle] = useState({ id: null, convocados: [], error: '' });
   const [form, setForm] = useState({
     prueba: String(test.prueba),
-    fecha: test.fecha,
+    fecha: test.fecha < hoyCaracas() ? '' : test.fecha,
     observaciones: test.observaciones || '',
   });
   const [disponibles, setDisponibles] = useState({ clave: '', filas: [], error: '' });
   const [seleccion, setSeleccion] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
+  // Vencido: "Reprogramar" (hay que moverlo a una fecha nueva). Aún no vencido: "Editar".
+  const reprogramar = Boolean(test.vencido);
 
   useEffect(() => {
     let activo = true;
@@ -612,14 +666,21 @@ function EditarTest({ test, pruebas, subareas, onGuardado, onCancelar }) {
       setError('Elige al menos un atleta.');
       return;
     }
+    const mismosAtletas = elegidos.length === detalle.convocados.length
+      && elegidos.every((id) => detalle.convocados.some((fila) => fila.atleta_id === id));
+    if (form.prueba === String(test.prueba) && form.fecha === test.fecha
+      && form.observaciones === (test.observaciones || '') && mismosAtletas) {
+      setError('No cambiaste nada: elige otra fecha, prueba, observación o atletas.');
+      return;
+    }
     setGuardando(true);
     setError('');
     try {
       await TestService.updateTest(test.id, { ...form, atletas: elegidos });
-      notificar('Test rectificado correctamente.', { tipo: 'exito' });
+      notificar(reprogramar ? 'Test reprogramado correctamente.' : 'Test editado correctamente.', { tipo: 'exito' });
       onGuardado();
     } catch (err) {
-      setError(mensajeError(err, 'No se pudo rectificar el test.'));
+      setError(mensajeError(err, 'No se pudo guardar el test.'));
     } finally {
       setGuardando(false);
     }
@@ -630,10 +691,11 @@ function EditarTest({ test, pruebas, subareas, onGuardado, onCancelar }) {
 
   return (
     <form className="tests-ent-panel tests-ent-form" onSubmit={enviar}>
-      <h3>Rectificar test · {test.subarea_nombre}</h3>
+      <h3>{reprogramar ? 'Reprogramar' : 'Editar'} test · {test.subarea_nombre}</h3>
+      <LeyendaRequeridos />
       <div className="tests-ent-form-grid">
         <label>
-          <span>Prueba</span>
+          <span>Prueba<Requerido /></span>
           <select
             value={form.prueba}
             onChange={(event) => setForm({ ...form, prueba: event.target.value })}
@@ -647,13 +709,13 @@ function EditarTest({ test, pruebas, subareas, onGuardado, onCancelar }) {
           {conResultado.size > 0 && <small className="tests-ent-muted">Ya tiene resultados: la prueba no se puede cambiar.</small>}
         </label>
         <label>
-          <span>Fecha</span>
-          {/* Mínimo: hoy, o la fecha que el test ya tenía (si es pasada se puede conservar). Antes el mínimo
-              seguía a lo escrito y dejaba poner cualquier fecha pasada. */}
+          <span>Fecha<Requerido /></span>
+          {/* Desde hoy en adelante. Un test vencido llega con la fecha vacía: hay que elegir la nueva
+              (antes se podía guardar con la fecha vieja, salía "reprogramado" y seguía vencido). */}
           <input
             type="date"
             value={form.fecha}
-            min={test.fecha < hoyCaracas() ? test.fecha : hoyCaracas()}
+            min={hoyCaracas()}
             onChange={(event) => setForm({ ...form, fecha: event.target.value })}
             required
           />
@@ -670,7 +732,7 @@ function EditarTest({ test, pruebas, subareas, onGuardado, onCancelar }) {
 
       <div className="tests-ent-atletas">
         <div className="tests-ent-atletas-head">
-          <strong>Atletas convocados ({elegidos.length})</strong>
+          <strong>Atletas convocados ({elegidos.length})<Requerido /></strong>
         </div>
         {disponibles.error ? (
           <p className="tests-ent-error" role="alert">{disponibles.error}</p>
@@ -734,7 +796,7 @@ function MisTests({ pruebas, subareas }) {
   const lista = usePaginado(fetchPage, recarga);
 
   const cancelarTest = async (test) => {
-    if (!window.confirm(`¿Cancelar el test "${test.prueba_nombre}" de ${test.subarea_nombre} del ${formatFecha(test.fecha)}?`)) return;
+    if (!(await confirmar(`¿Cancelar el test "${test.prueba_nombre}" de ${test.subarea_nombre} del ${formatFecha(test.fecha)}?`, { titulo: 'Cancelar test', textoAceptar: 'Sí, cancelar test', textoCancelar: 'No', peligro: true }))) return;
     setError('');
     try {
       await TestService.updateTest(test.id, { estado: 'cancelado' });
@@ -765,23 +827,28 @@ function MisTests({ pruebas, subareas }) {
   const textoPlanilla = (test) => {
     if (test.estado === 'programado' && test.puede_registrar) return test.es_propio ? 'Abrir planilla' : 'Cargar como suplente';
     if (test.estado === 'realizado' && test.puede_registrar && test.recuperaciones_pendientes > 0) return 'Registrar recuperación';
-    if (test.puede_corregir && sePuedeCorregir(test)) return 'Corregir resultados';
+    // Rectificar: corregir un resultado mal cargado en un test finalizado (hasta una semana después).
+    if (test.puede_corregir && sePuedeCorregir(test)) return 'Rectificar';
     return 'Ver resultados';
   };
 
   const accionesDe = (test) => (
     <div className="tests-ent-fila-acciones">
       <button type="button" className="tests-ent-btn tests-ent-btn--chico" onClick={() => setPlanillaId(test.id)}>
+        {iconoPlanilla(textoPlanilla(test))}
         {textoPlanilla(test)}
       </button>
       {test.puede_editar && (
         <button type="button" className="tests-ent-btn tests-ent-btn--chico tests-ent-btn--ghost" onClick={() => setEditando(test)}>
-          Rectificar
+          {test.vencido ? <CalendarClock size={15} aria-hidden="true" /> : <Pencil size={15} aria-hidden="true" />}
+          {test.vencido ? 'Reprogramar' : 'Editar'}
         </button>
       )}
       {test.puede_editar && (
-        <button type="button" className="tests-ent-btn tests-ent-btn--chico tests-ent-btn--peligro" onClick={() => cancelarTest(test)}>
-          Cancelar
+        // Cancelar va como icono (con su nombre al pasar el ratón) para que todo quepa en una línea.
+        <button type="button" className="tests-ent-btn tests-ent-btn--chico tests-ent-btn--peligro tests-ent-btn--icono"
+          onClick={() => cancelarTest(test)} title="Cancelar test" aria-label="Cancelar test">
+          <Ban size={15} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -912,6 +979,7 @@ function MisTests({ pruebas, subareas }) {
 const PRUEBA_VACIA = { nombre: '', area: '', unidad: 's', criterio: 'menor', descripcion: '', valor_maximo: '', decimales: 2 };
 
 function CatalogoPruebas({ pruebas, subareas, onCambio }) {
+  const formRef = useRef(null);
   // Áreas donde el entrenador tiene subáreas: ahí puede crear pruebas.
   const misAreas = [...new Map(
     subareas.filter((subarea) => subarea.areaId !== null).map((subarea) => [subarea.areaId, subarea.areaNombre])
@@ -956,6 +1024,7 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
       descripcion: prueba.descripcion || '', valor_maximo: String(Number(prueba.valor_maximo)), decimales: prueba.decimales,
     });
     setMensaje({ tipo: '', texto: '' });
+    llevarAlFormulario(formRef);
   };
 
   const accionesDe = (prueba) => (
@@ -969,28 +1038,29 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
 
   return (
     <>
-      <form className="tests-ent-panel tests-ent-form" onSubmit={enviar}>
+      <form ref={formRef} className="tests-ent-panel tests-ent-form" onSubmit={enviar}>
         <h3>{editandoId ? 'Editar test' : 'Crear test'}</h3>
+        <LeyendaRequeridos />
         <div className="tests-ent-form-grid">
           <label>
-            <span>Nombre</span>
+            <span>Nombre<Requerido /></span>
             <input type="text" value={form.nombre} onChange={(event) => setForm({ ...form, nombre: event.target.value })} placeholder="Ej. Sprint 50 m" required maxLength={80} />
           </label>
           <label>
-            <span>Área</span>
+            <span>Área<Requerido /></span>
             <select value={form.area} onChange={(event) => setForm({ ...form, area: event.target.value })} required>
               <option value="">Selecciona el área</option>
               {misAreas.map(([id, nombre]) => <option key={id} value={String(id)}>{nombre}</option>)}
             </select>
           </label>
           <label>
-            <span>Unidad</span>
+            <span>Unidad<Requerido /></span>
             <select value={form.unidad} onChange={(event) => setForm({ ...form, unidad: event.target.value })}>
               {UNIDADES.map(([valor, label]) => <option key={valor} value={valor}>{label}</option>)}
             </select>
           </label>
           <label>
-            <span>Criterio</span>
+            <span>Criterio<Requerido /></span>
             <select value={form.criterio} onChange={(event) => setForm({ ...form, criterio: event.target.value })}>
               <option value="menor">Menor es mejor (ej. tiempos)</option>
               <option value="mayor">Mayor es mejor (ej. distancias)</option>
@@ -998,7 +1068,7 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
           </label>
           {/* El resultado va de 0 a este tope (en la unidad elegida). Se puede subir después. */}
           <label>
-            <span>Valor máximo ({form.unidad})</span>
+            <span>Valor máximo ({form.unidad})<Requerido /></span>
             <input
               type="number" min="0.01" step="0.01" inputMode="decimal" required
               value={form.valor_maximo}
@@ -1007,7 +1077,7 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
             />
           </label>
           <label>
-            <span>Decimales del resultado</span>
+            <span>Decimales del resultado<Requerido /></span>
             <select value={form.decimales} onChange={(event) => setForm({ ...form, decimales: Number(event.target.value) })}>
               <option value={0}>Sin decimales</option>
               <option value={1}>1 decimal</option>

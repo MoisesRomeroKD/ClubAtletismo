@@ -1,5 +1,6 @@
 import React from 'react';
 import '../../styles/sections/ContactoSection.css';
+import { Navigation } from 'lucide-react';
 
 export default function ContactoSection() {
   return (
@@ -52,7 +53,7 @@ export default function ContactoSection() {
                 rel="noreferrer"
               >
                 <span className="btn-maps-text">
-                  Cómo llegar <span className="material-symbols-outlined icon-inline">directions</span>
+                  Cómo llegar <Navigation size={16} className="icon-inline" aria-hidden="true" />
                 </span>
               </a>
             </div>

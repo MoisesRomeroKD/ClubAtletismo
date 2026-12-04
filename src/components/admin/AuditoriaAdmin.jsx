@@ -436,7 +436,7 @@ export default function AuditoriaAdmin() {
     <div className="audit-admin">
       <section className="audit-heading">
         <div>
-          <div className="audit-eyebrow"><span />Consola de Control Normativo <b>Administrador (Consulta de Auditoría)</b></div>
+          <div className="audit-eyebrow"><b>Administrador (Consulta de Auditoría)</b></div>
           <h1>Registro General de Auditoría Administrativa</h1>
         </div>
         {puedeVaciar && (

@@ -549,3 +549,77 @@
     height: 260px;
   }
 }
+
+/* Reprogramar a quienes no se midieron (mismo diseño que en tests) */
+.antro-adm-reprogramar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-main);
+}
+
+.antro-adm-reprogramar h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.antro-adm-reprogramar-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.4rem;
+}
+
+.antro-adm-reprogramar-atleta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-main);
+  border-radius: 6px;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.antro-adm-reprogramar-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 14rem;
+  font-size: 0.85rem;
+}
+
+.antro-adm-reprogramar-fecha input {
+  min-height: 38px;
+  padding: 0.35rem 0.55rem;
+  background: var(--bg-main);
+  border: 1px solid var(--border-main);
+  border-radius: 6px;
+  color: var(--text-main);
+  font: inherit;
+}
+
+.antro-adm-reprogramar-fecha small {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.antro-adm-reprogramar .antro-adm-btn {
+  align-self: flex-start;
+}
+
+/* Etiqueta de las mediciones de recuperación en la lista */
+.antro-adm-recuperacion {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--state-warning) 16%, transparent);
+  color: var(--state-warning);
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: middle;
+}

@@ -1,0 +1,1 @@
+import{w as e}from"./index-Dbjvlc4l.js";var t=e();function n(){return(0,t.jsx)(`span`,{className:`campo-requerido`,"aria-hidden":`true`,children:`*`})}function r({className:e=``}){return(0,t.jsxs)(`p`,{className:`leyenda-requeridos ${e}`.trim(),children:[(0,t.jsx)(`span`,{className:`campo-requerido`,"aria-hidden":`true`,children:`*`}),`Campo requerido`]})}export{n,r as t};

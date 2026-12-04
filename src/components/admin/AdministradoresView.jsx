@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Lock, SlidersHorizontal, X } from 'lucide-react';
+import { Eye, Lock, LockOpen, ShieldAlert, SlidersHorizontal, X } from 'lucide-react';
 import podApi from '../../api/podApi';
 import UserService from '../../api/services/Userservice';
 import { notificar } from '../../utils/notificar';
 import { useApplicationPermissions } from '../../context/ApplicationPermissionsContext';
 import '../../styles/components/admin/AdministradoresView.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 
 const PAGE_SIZE = 15;
 
@@ -114,7 +115,7 @@ function EditarAdministradorForm({ admin, onCancel, onGuardado }) {
     const texto = aviso(nombre);
     return (
       <div className="admins-drawer-campo">
-        <label htmlFor={`admin-${nombre}`}>{etiqueta}</label>
+        <label htmlFor={`admin-${nombre}`}>{etiqueta}{props.required && <Requerido />}</label>
         <input
           id={`admin-${nombre}`}
           value={form[nombre]}
@@ -132,6 +133,7 @@ function EditarAdministradorForm({ admin, onCancel, onGuardado }) {
   return (
     <form className="admins-drawer-form" onSubmit={handleSubmit} noValidate>
       <div className="admins-drawer-cuerpo">
+        <LeyendaRequeridos />
         {campo('nombres', 'Nombres', { type: 'text', maxLength: 60, required: true })}
         {campo('apellidos', 'Apellidos', { type: 'text', maxLength: 60, required: true })}
         {campo('cedula', 'Cédula', { type: 'text', inputMode: 'numeric', required: true, placeholder: 'Ej. 12345678' })}
@@ -302,33 +304,95 @@ const AdministradoresView = () => {
   };
 
 
-  // Bloqueado por 3 intentos fallidos: se ve la etiqueta; con desbloquear_usuarios, también el botón.
+  // Bloqueado por 3 intentos fallidos: se ve la etiqueta; con desbloquear_usuarios, también el botón,
+  // que abre una ventana de confirmación con los datos de la cuenta.
   const puedeDesbloquear = hasPermission('desbloquear_usuarios');
-  const [desbloqueando, setDesbloqueando] = useState(null);
-  const desbloquear = async (item) => {
-    const nombre = item.nombre_completo || item.username;
-    if (!window.confirm(`¿Desbloquear la cuenta de ${nombre}? Podrá volver a iniciar sesión con su contraseña.`)) return;
-    setDesbloqueando(item.id);
+  const [porDesbloquear, setPorDesbloquear] = useState(null);
+  const [desbloqueando, setDesbloqueando] = useState(false);
+  const [errorDesbloqueo, setErrorDesbloqueo] = useState('');
+  const nombreDesbloqueo = (item) => item.nombre_completo || item.username;
+  const abrirDesbloqueo = (item) => { setErrorDesbloqueo(''); setPorDesbloquear(item); };
+  const cerrarDesbloqueo = () => { if (!desbloqueando) setPorDesbloquear(null); };
+  useEffect(() => {
+    if (!porDesbloquear) return undefined;
+    const alPresionar = (event) => { if (event.key === 'Escape') cerrarDesbloqueo(); };
+    document.addEventListener('keydown', alPresionar);
+    return () => document.removeEventListener('keydown', alPresionar);
+  });
+  const confirmarDesbloqueo = async () => {
+    const item = porDesbloquear;
+    const nombre = nombreDesbloqueo(item);
+    setDesbloqueando(true);
+    setErrorDesbloqueo('');
     try {
       await UserService.desbloquearUsuario(item.id);
       setAdministradores((lista) => lista.map((fila) => (fila.id === item.id ? { ...fila, bloqueado: false } : fila)));
-      notificar(`Se desbloqueó la cuenta de ${nombre}.`, { tipo: 'exito' });
+      setPorDesbloquear(null);
+      notificar(`Se desbloqueó la cuenta de ${nombre}. Ya puede iniciar sesión.`, { tipo: 'exito' });
     } catch (err) {
-      notificar(err?.response?.data?.detail || 'No se pudo desbloquear la cuenta.', { tipo: 'error' });
+      setErrorDesbloqueo(err?.response?.data?.detail || 'No se pudo desbloquear la cuenta. Inténtalo de nuevo.');
     } finally {
-      setDesbloqueando(null);
+      setDesbloqueando(false);
     }
   };
   const bloqueoDe = (item) => (item.bloqueado ? (
     <span className="usuario-bloqueo">
       <span className="usuario-bloqueado"><Lock size={12} aria-hidden="true" />Bloqueado</span>
       {puedeDesbloquear && (
-        <button type="button" className="usuario-desbloquear" disabled={desbloqueando === item.id} onClick={() => desbloquear(item)}>
-          {desbloqueando === item.id ? 'Desbloqueando...' : 'Desbloquear'}
+        <button type="button" className="usuario-desbloquear" onClick={() => abrirDesbloqueo(item)}>
+          Desbloquear
         </button>
       )}
     </span>
   ) : null);
+  const modalDesbloqueo = porDesbloquear && (
+    <div className="desbloqueo-overlay" onClick={cerrarDesbloqueo}>
+      <div
+        className="desbloqueo-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="desbloqueo-titulo"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="desbloqueo-cabecera">
+          <span className="desbloqueo-icono" aria-hidden="true"><LockOpen size={22} /></span>
+          <div>
+            <h3 id="desbloqueo-titulo">Desbloquear cuenta</h3>
+            <p>Cuenta de administrador</p>
+          </div>
+          <button type="button" className="desbloqueo-cerrar" onClick={cerrarDesbloqueo} aria-label="Cerrar" disabled={desbloqueando}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <dl className="desbloqueo-datos">
+          <div><dt>Nombre</dt><dd>{nombreDesbloqueo(porDesbloquear)}</dd></div>
+          {porDesbloquear.cedula && <div><dt>Cédula</dt><dd>{porDesbloquear.cedula}</dd></div>}
+          {porDesbloquear.email && <div><dt>Usuario</dt><dd>{porDesbloquear.email}</dd></div>}
+        </dl>
+
+        <div className="desbloqueo-aviso">
+          <ShieldAlert size={18} aria-hidden="true" />
+          <p>La cuenta se bloqueó por <strong>3 intentos fallidos</strong> de contraseña. Confirma con la persona que fue ella quien intentó entrar antes de desbloquearla.</p>
+        </div>
+        <ul className="desbloqueo-pasos">
+          <li>Podrá iniciar sesión de nuevo con su contraseña actual.</li>
+          <li>Si no la recuerda, que use «¿Olvidaste tu contraseña?» en el inicio de sesión.</li>
+          <li>El desbloqueo queda registrado en la auditoría.</li>
+        </ul>
+
+        {errorDesbloqueo && <p className="desbloqueo-error" role="alert">{errorDesbloqueo}</p>}
+
+        <div className="desbloqueo-acciones">
+          <button type="button" className="desbloqueo-cancelar" onClick={cerrarDesbloqueo} disabled={desbloqueando}>Cancelar</button>
+          <button type="button" className="desbloqueo-confirmar" onClick={confirmarDesbloqueo} disabled={desbloqueando}>
+            <LockOpen size={16} aria-hidden="true" />
+            {desbloqueando ? 'Desbloqueando...' : 'Desbloquear cuenta'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 
   const botonDetalle = (admin) => (
     <>
@@ -478,6 +542,7 @@ const AdministradoresView = () => {
         onGuardado={alGuardar}
       />
     )}
+      {modalDesbloqueo}
     </>
   );
 };

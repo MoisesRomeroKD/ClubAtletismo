@@ -90,7 +90,22 @@
 .tests-ent-fila-acciones {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
+}
+
+.tests-ent-fila-acciones .tests-ent-btn {
+  white-space: nowrap;
+}
+
+/* Cancelar / Eliminar: solo el icono, cuadrado y de la misma altura que los demás. */
+.tests-ent-btn--icono {
+  padding: 0.35rem;
+  aspect-ratio: 1;
+}
+
+.tests-ent-btn--peligro:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--state-danger) 14%, transparent);
 }
 
 /* Paneles y formularios */

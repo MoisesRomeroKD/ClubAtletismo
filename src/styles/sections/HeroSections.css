@@ -7,7 +7,11 @@
 
 .hero-section {
   position: relative;
+  box-sizing: border-box;
   min-height: 100vh;
+  /* El topbar es fijo y queda encima: se reserva su alto para que el contenido se centre debajo
+     de él (en pantallas bajas el título quedaba tapado). */
+  padding: calc(var(--topbar-height, 70px) + 1.5rem) 0 1.5rem;
   display: flex;
   align-items: center;
   overflow: hidden;

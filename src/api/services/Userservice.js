@@ -53,16 +53,6 @@ const UserService = {
     return response.data;
   },
 
-  getTrainerReport: async (params = {}) => {
-    const response = await podApi.get('/v1/users/reportes/entrenador', { params });
-    return response.data;
-  },
-
-  getTrainerAthleteFocus: async (athleteId) => {
-    const response = await podApi.get(`/v1/users/reportes/entrenador/atletas/${athleteId}/`);
-    return response.data;
-  },
-
   getAthleteCategories: async () => {
     const response = await podApi.get('/v1/users/categorias-deportivas');
     return response.data;
@@ -243,8 +233,9 @@ const UserService = {
   },
 
   // Análisis de asistencia del administrador (todos los atletas registrados, solo lectura).
-  getAnalisisAsistenciaAdmin: async () => {
-    const response = await podApi.get('/v1/asistencias/analisis/');
+  // `desde` (AAAA-MM-DD): solo las asistencias desde esa fecha (el período elegido y el anterior).
+  getAnalisisAsistenciaAdmin: async (desde) => {
+    const response = await podApi.get('/v1/asistencias/analisis/', { params: desde ? { desde } : {} });
     return response.data;
   },
 
@@ -290,14 +281,6 @@ const UserService = {
   // Sueño del administrador calculado en el servidor (permiso ver_descanso).
   getSuenoAdminResumen: async (periodo) => (await podApi.get('/v1/descanso/sueno/admin/resumen/', { params: { periodo } })).data,
   getSuenoAdminAtletas: async (params = {}) => (await podApi.get('/v1/descanso/sueno/admin/atletas/', { params })).data,
-
-  getTrainerSleepHistory: async (params = {}) => {
-    const response = await podApi.get(
-      '/v1/descanso/sueno/historial-entrenador',
-      { params }
-    );
-    return response.data;
-  },
 
   // ============================================================
   // PERFIL DEL ADMINISTRADOR AUTENTICADO
@@ -350,11 +333,6 @@ const UserService = {
 
   // Quita el bloqueo por 3 intentos fallidos (administrador con desbloquear_usuarios).
   desbloquearUsuario: async (userId) => (await podApi.post(`/v1/users/${userId}/desbloquear/`)).data,
-
-  getMyEvaluaciones: async () => {
-    const response = await podApi.get('/v1/evaluacion/mis-evaluaciones/');
-    return response.data;
-  },
 };
 
 export default UserService;

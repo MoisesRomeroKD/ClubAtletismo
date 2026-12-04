@@ -22,6 +22,10 @@ export default function AppRoutes({
   toggleTheme 
 }) {
   const location = useLocation();
+  // Dentro de un panel (admin/entrenador/atleta) la clave es la sección, no la ruta completa:
+  // así el panel no se vuelve a montar (ni a pedir sus datos) en cada cambio de pantalla.
+  const seccionRuta = location.pathname.split('/')[1];
+  const routesKey = ['admin', 'entrenador', 'atleta'].includes(seccionRuta) ? seccionRuta : location.pathname;
 
   // Normalizar el rol para evitar fallos por mayúsculas o espacios
   const normalizedRole = role ? String(role).toLowerCase().trim() : null;
@@ -71,7 +75,7 @@ export default function AppRoutes({
   return (
     <Suspense fallback={<CargaCircular texto="Iniciando" pantallaCompleta />}>
       <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
+        <Routes location={location} key={routesKey}>
           
           {/* ----------------- Rutas Públicas ----------------- */}
           <Route

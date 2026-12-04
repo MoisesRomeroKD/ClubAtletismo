@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Lock, SlidersHorizontal, X } from 'lucide-react';
+import { Eye, Lock, LockOpen, ShieldAlert, SlidersHorizontal, X } from 'lucide-react';
 import UserService from '../../api/services/Userservice';
 import { notificar } from '../../utils/notificar';
 import { useApplicationPermissions } from '../../context/ApplicationPermissionsContext';
 import '../../styles/components/admin/AtletasViewAdmin.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 
 const ESTADOS = [
   { value: 'activo', label: 'Activo' },
@@ -58,9 +59,10 @@ function EstadoModal({ atleta, onClose, onSaved }) {
       >
         <h3 id="atletas-estado-title">Estado del atleta</h3>
         <p className="atletas-estado-name">{atleta.name}</p>
+        <LeyendaRequeridos />
 
         <fieldset className="atletas-estado-options">
-          <legend>Seleccione el estado</legend>
+          <legend>Seleccione el estado<Requerido /></legend>
           {ESTADOS.map((option) => (
             <label key={option.value} className={estado === option.value ? 'is-selected' : ''}>
               <input
@@ -84,7 +86,7 @@ function EstadoModal({ atleta, onClose, onSaved }) {
 
         {requiereMotivo && (
           <label className="atletas-estado-field">
-            <span>Motivo</span>
+            <span>Motivo<Requerido /></span>
             <textarea
               rows={3}
               value={motivo}
@@ -127,6 +129,11 @@ const telefonoRepresentante = (representantes = []) =>
 
 const nombreEntrenadores = (entrenadores = []) =>
   entrenadores.map(({ nombre }) => nombre).filter(Boolean).join(', ');
+
+// Recordatorio en la lista y el detalle: el atleta sin entrenador no le aparece a ninguno.
+const SinEntrenador = () => (
+  <span className="recordatorio-campo" title="Asígnale entrenador en Editar → Subáreas">Sin entrenador: asígnale uno</span>
+);
 
 function DataPoint({ label, value }) {
   return (
@@ -301,8 +308,10 @@ function EditarAtletaForm({ atleta, onCancel, onGuardado }) {
     setElegidas((actuales) => ({ ...actuales, [id]: { ...actuales[id], [campo]: valor } }));
   };
 
-  // Cada subárea necesita su entrenador (sin entrenador asignado el atleta no le aparece a nadie).
-  const faltaEntrenador = subareasTocadas && Object.values(elegidas).some((fila) => !fila.entrenador);
+  // El entrenador es opcional, pero sin él el atleta no le aparece a ningún entrenador: se recuerda.
+  const subareasSinEntrenador = (catalogo || [])
+    .filter((subarea) => elegidas[subarea.id] && !elegidas[subarea.id].entrenador)
+    .map((subarea) => subarea.nombre);
 
   const cambiar = (campo, valor) => {
     const [limpio, rechazo] = limpiarCampo(campo, valor);
@@ -330,7 +339,7 @@ function EditarAtletaForm({ atleta, onCancel, onGuardado }) {
     rep_cedula: !agregarRep || CEDULA_COMPLETA.test(form.rep_cedula) ? '' : 'La cédula debe ser un número entre 1.000.000 y 49.999.999 (ej. 12345678).',
   };
   const aviso = (campo) => rechazos[campo] || erroresServidor[campo] || errorFormato[campo] || '';
-  const hayErrores = Object.values(errorFormato).some(Boolean) || faltaEntrenador;
+  const hayErrores = Object.values(errorFormato).some(Boolean);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -378,7 +387,7 @@ function EditarAtletaForm({ atleta, onCancel, onGuardado }) {
     const texto = aviso(nombre);
     return (
       <div className="atletas-editar-campo">
-        <label htmlFor={`atleta-editar-${nombre}`}>{etiqueta}</label>
+        <label htmlFor={`atleta-editar-${nombre}`}>{etiqueta}{props.required && <Requerido />}</label>
         <input
           id={`atleta-editar-${nombre}`}
           value={form[nombre]}
@@ -396,30 +405,32 @@ function EditarAtletaForm({ atleta, onCancel, onGuardado }) {
   return (
     <form className="atletas-editar-form" onSubmit={handleSubmit} noValidate>
       <div className="atletas-adm-drawer-body">
+        <LeyendaRequeridos />
         <p className="atletas-adm-drawer-seccion">Datos del atleta</p>
         <div className="atletas-adm-drawer-bloque atletas-editar-bloque">
-          {campo('nombres', 'Nombres', { type: 'text', maxLength: 60 })}
-          {campo('apellidos', 'Apellidos', { type: 'text', maxLength: 60 })}
-          {campo('cedula', 'Cédula', { type: 'text', inputMode: 'numeric', placeholder: 'Ej. 12345678' })}
+          {campo('nombres', 'Nombres', { type: 'text', maxLength: 60, required: true })}
+          {campo('apellidos', 'Apellidos', { type: 'text', maxLength: 60, required: true })}
+          {campo('cedula', 'Cédula', { type: 'text', inputMode: 'numeric', placeholder: 'Ej. 12345678', required: true })}
           {campo('fecha_nacimiento', 'Fecha de nacimiento', {
             type: 'date',
+            required: true,
             min: rangoNacimiento ? `${rangoNacimiento.desde}-01-01` : undefined,
             max: rangoNacimiento ? `${rangoNacimiento.hasta}-12-31` : maxNacimiento(),
           })}
           <div className="atletas-editar-campo">
-            <label htmlFor="atleta-editar-sexo">Sexo</label>
+            <label htmlFor="atleta-editar-sexo">Sexo<Requerido /></label>
             <select id="atleta-editar-sexo" value={form.sexo} onChange={(event) => setForm((previo) => ({ ...previo, sexo: event.target.value }))}>
               <option value="M">Masculino</option>
               <option value="F">Femenino</option>
             </select>
           </div>
-          {campo('correo', 'Correo electrónico', { type: 'email', placeholder: 'nombre@gmail.com' })}
+          {campo('correo', 'Correo electrónico', { type: 'email', placeholder: 'nombre@gmail.com', required: true })}
         </div>
 
-        <p className="atletas-adm-drawer-seccion">Subáreas, turno y entrenador</p>
+        <p className="atletas-adm-drawer-seccion">Subáreas y turno<Requerido /> · entrenador</p>
         <div className="atletas-adm-drawer-bloque atletas-editar-bloque">
           <p className="atletas-editar-nota">
-            Marca las subáreas en las que entrena el atleta, su turno y su entrenador. Solo se le puede marcar
+            Marca las subáreas en las que entrena el atleta, su turno y su entrenador (opcional). Solo se le puede marcar
             Presente dentro del horario de su turno: mañana 8:00–11:30, tarde 13:00–17:30, noche 18:00–21:00.
           </p>
           {errorCarga && <p role="alert" className="atletas-editar-error">{errorCarga}</p>}
@@ -451,12 +462,12 @@ function EditarAtletaForm({ atleta, onCancel, onGuardado }) {
                         </select>
                         {entrenadores.length ? (
                           <select
-                            className={`atletas-subareas-turno${fila.entrenador ? '' : ' atletas-editar-input--error'}`}
+                            className="atletas-subareas-turno"
                             aria-label={`Entrenador en ${subarea.nombre}`}
                             value={fila.entrenador}
                             onChange={(event) => cambiarSubarea(subarea.id, 'entrenador', event.target.value)}
                           >
-                            <option value="">Elige el entrenador</option>
+                            <option value="">Sin entrenador por ahora</option>
                             {entrenadores.map((entrenador) => (
                               <option key={entrenador.id} value={String(entrenador.id)}>{entrenador.nombre}</option>
                             ))}
@@ -473,8 +484,11 @@ function EditarAtletaForm({ atleta, onCancel, onGuardado }) {
               })}
             </fieldset>
           ))}
-          {faltaEntrenador && (
-            <small className="atletas-editar-aviso" role="alert">Cada subárea marcada necesita su entrenador.</small>
+          {subareasSinEntrenador.length > 0 && (
+            <small className="recordatorio-campo" role="status">
+              Recuerda asignarle entrenador en {subareasSinEntrenador.join(', ')}: mientras no tenga, el atleta no
+              aparece en la lista de ningún entrenador.
+            </small>
           )}
         </div>
 
@@ -506,13 +520,13 @@ function EditarAtletaForm({ atleta, onCancel, onGuardado }) {
           ) : (
             <>
               {agregarRep
-                ? campo('rep_cedula', 'Cédula del representante', { type: 'text', inputMode: 'numeric', maxLength: 8, placeholder: 'Ej. 12345678' })
+                ? campo('rep_cedula', 'Cédula del representante', { type: 'text', inputMode: 'numeric', maxLength: 8, placeholder: 'Ej. 12345678', required: true })
                 : null}
-              {campo('rep_nombres', 'Nombres del representante', { type: 'text', maxLength: 60 })}
-              {campo('rep_apellidos', 'Apellidos del representante', { type: 'text', maxLength: 60 })}
-              {campo('rep_telefono', 'Teléfono del representante', { type: 'tel', inputMode: 'numeric', maxLength: 11, placeholder: 'Ej. 04141234567' })}
+              {campo('rep_nombres', 'Nombres del representante', { type: 'text', maxLength: 60, required: true })}
+              {campo('rep_apellidos', 'Apellidos del representante', { type: 'text', maxLength: 60, required: true })}
+              {campo('rep_telefono', 'Teléfono del representante', { type: 'tel', inputMode: 'numeric', maxLength: 11, placeholder: 'Ej. 04141234567', required: true })}
               <div className="atletas-editar-campo">
-                <label htmlFor="atleta-editar-rep_relacion">Relación con el atleta</label>
+                <label htmlFor="atleta-editar-rep_relacion">Relación con el atleta<Requerido /></label>
                 <select id="atleta-editar-rep_relacion" value={form.rep_relacion} onChange={(event) => setForm((previo) => ({ ...previo, rep_relacion: event.target.value }))}>
                   {RELACIONES.map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
                 </select>
@@ -597,7 +611,7 @@ function PerfilDrawer({ atleta, onClose, puedeEditar, onGuardado }) {
                 <DataPoint label="Categoría" value={atleta.categoria} />
                 <DataPoint label="Área" value={atleta.area} />
                 <DataPoint label="Subárea" value={atleta.subarea_nombre_principal} />
-                <DataPoint label="Entrenador" value={nombreEntrenadores(atleta.entrenadores) || '—'} />
+                <DataPoint label="Entrenador" value={nombreEntrenadores(atleta.entrenadores) || <SinEntrenador />} />
                 <DataPoint label="Subáreas asignadas" value={atleta.subareas_nombres?.length} />
                 <DataPoint label="Entrenadores asignados" value={atleta.entrenadores?.length || 0} />
               </div>
@@ -759,33 +773,95 @@ const AtletasViewAdmin = () => {
 
   const handleVerPerfil = (item) => setPerfilAbierto(item);
 
-  // Bloqueado por 3 intentos fallidos: se ve la etiqueta; con desbloquear_usuarios, también el botón.
+  // Bloqueado por 3 intentos fallidos: se ve la etiqueta; con desbloquear_usuarios, también el botón,
+  // que abre una ventana de confirmación con los datos de la cuenta.
   const puedeDesbloquear = hasPermission('desbloquear_usuarios');
-  const [desbloqueando, setDesbloqueando] = useState(null);
-  const desbloquear = async (item) => {
-    const nombre = item.name || 'el atleta';
-    if (!window.confirm(`¿Desbloquear la cuenta de ${nombre}? Podrá volver a iniciar sesión con su contraseña.`)) return;
-    setDesbloqueando(item.user_id);
+  const [porDesbloquear, setPorDesbloquear] = useState(null);
+  const [desbloqueando, setDesbloqueando] = useState(false);
+  const [errorDesbloqueo, setErrorDesbloqueo] = useState('');
+  const nombreDesbloqueo = (item) => item.name || 'el atleta';
+  const abrirDesbloqueo = (item) => { setErrorDesbloqueo(''); setPorDesbloquear(item); };
+  const cerrarDesbloqueo = () => { if (!desbloqueando) setPorDesbloquear(null); };
+  useEffect(() => {
+    if (!porDesbloquear) return undefined;
+    const alPresionar = (event) => { if (event.key === 'Escape') cerrarDesbloqueo(); };
+    document.addEventListener('keydown', alPresionar);
+    return () => document.removeEventListener('keydown', alPresionar);
+  });
+  const confirmarDesbloqueo = async () => {
+    const item = porDesbloquear;
+    const nombre = nombreDesbloqueo(item);
+    setDesbloqueando(true);
+    setErrorDesbloqueo('');
     try {
       await UserService.desbloquearUsuario(item.user_id);
       setAtletas((lista) => lista.map((fila) => (fila.user_id === item.user_id ? { ...fila, bloqueado: false } : fila)));
-      notificar(`Se desbloqueó la cuenta de ${nombre}.`, { tipo: 'exito' });
+      setPorDesbloquear(null);
+      notificar(`Se desbloqueó la cuenta de ${nombre}. Ya puede iniciar sesión.`, { tipo: 'exito' });
     } catch (err) {
-      notificar(err?.response?.data?.detail || 'No se pudo desbloquear la cuenta.', { tipo: 'error' });
+      setErrorDesbloqueo(err?.response?.data?.detail || 'No se pudo desbloquear la cuenta. Inténtalo de nuevo.');
     } finally {
-      setDesbloqueando(null);
+      setDesbloqueando(false);
     }
   };
   const bloqueoDe = (item) => (item.bloqueado ? (
     <span className="usuario-bloqueo">
       <span className="usuario-bloqueado"><Lock size={12} aria-hidden="true" />Bloqueado</span>
       {puedeDesbloquear && (
-        <button type="button" className="usuario-desbloquear" disabled={desbloqueando === item.user_id} onClick={() => desbloquear(item)}>
-          {desbloqueando === item.user_id ? 'Desbloqueando...' : 'Desbloquear'}
+        <button type="button" className="usuario-desbloquear" onClick={() => abrirDesbloqueo(item)}>
+          Desbloquear
         </button>
       )}
     </span>
   ) : null);
+  const modalDesbloqueo = porDesbloquear && (
+    <div className="desbloqueo-overlay" onClick={cerrarDesbloqueo}>
+      <div
+        className="desbloqueo-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="desbloqueo-titulo"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="desbloqueo-cabecera">
+          <span className="desbloqueo-icono" aria-hidden="true"><LockOpen size={22} /></span>
+          <div>
+            <h3 id="desbloqueo-titulo">Desbloquear cuenta</h3>
+            <p>Cuenta de atleta</p>
+          </div>
+          <button type="button" className="desbloqueo-cerrar" onClick={cerrarDesbloqueo} aria-label="Cerrar" disabled={desbloqueando}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <dl className="desbloqueo-datos">
+          <div><dt>Nombre</dt><dd>{nombreDesbloqueo(porDesbloquear)}</dd></div>
+          {porDesbloquear.cedula && <div><dt>Cédula</dt><dd>{porDesbloquear.cedula}</dd></div>}
+          {porDesbloquear.email && <div><dt>Usuario</dt><dd>{porDesbloquear.email}</dd></div>}
+        </dl>
+
+        <div className="desbloqueo-aviso">
+          <ShieldAlert size={18} aria-hidden="true" />
+          <p>La cuenta se bloqueó por <strong>3 intentos fallidos</strong> de contraseña. Confirma con la persona que fue ella quien intentó entrar antes de desbloquearla.</p>
+        </div>
+        <ul className="desbloqueo-pasos">
+          <li>Podrá iniciar sesión de nuevo con su contraseña actual.</li>
+          <li>Si no la recuerda, que use «¿Olvidaste tu contraseña?» en el inicio de sesión.</li>
+          <li>El desbloqueo queda registrado en la auditoría.</li>
+        </ul>
+
+        {errorDesbloqueo && <p className="desbloqueo-error" role="alert">{errorDesbloqueo}</p>}
+
+        <div className="desbloqueo-acciones">
+          <button type="button" className="desbloqueo-cancelar" onClick={cerrarDesbloqueo} disabled={desbloqueando}>Cancelar</button>
+          <button type="button" className="desbloqueo-confirmar" onClick={confirmarDesbloqueo} disabled={desbloqueando}>
+            <LockOpen size={16} aria-hidden="true" />
+            {desbloqueando ? 'Desbloqueando...' : 'Desbloquear cuenta'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
   const handleCerrarPerfil = () => setPerfilAbierto(null);
   // Al guardar la edición se reemplaza el atleta en la lista y en el perfil abierto.
   const handleAtletaEditado = (actualizado) => {
@@ -919,7 +995,7 @@ const AtletasViewAdmin = () => {
                     <td>
                       <span className="atletas-adm-badge">{item.subarea_nombre_principal || '—'}</span>
                     </td>
-                    <td>{nombreEntrenadores(item.entrenadores) || '—'}</td>
+                    <td>{nombreEntrenadores(item.entrenadores) || <SinEntrenador />}</td>
                     <td className="atletas-adm-familiar">
                       <div>{nombreRepresentantes(item.representantes) || '—'}</div>
                       <div className="atletas-adm-texto-chico">{telefonoRepresentante(item.representantes)}</div>
@@ -946,7 +1022,7 @@ const AtletasViewAdmin = () => {
                   <div><dt>Ref.</dt><dd className="ref-usuario">{item.user_id}</dd></div>
                   <div><dt>Cédula</dt><dd className="atletas-adm-lista-card-cedula">{item.cedula || '—'}</dd></div>
                   <div><dt>Subárea</dt><dd>{item.subarea_nombre_principal || '—'}</dd></div>
-                  <div><dt>Entrenador</dt><dd>{nombreEntrenadores(item.entrenadores) || '—'}</dd></div>
+                  <div><dt>Entrenador</dt><dd>{nombreEntrenadores(item.entrenadores) || <SinEntrenador />}</dd></div>
                   <div><dt>Representante</dt><dd>{nombreRepresentantes(item.representantes) || '—'}</dd></div>
                   <div><dt>Teléfono (repr.)</dt><dd>{telefonoRepresentante(item.representantes) || '—'}</dd></div>
                   <div><dt>Estado</dt><dd>{renderEstadoControl(item)}</dd></div>
@@ -982,6 +1058,7 @@ const AtletasViewAdmin = () => {
           onSaved={handleEstadoGuardado}
         />
       )}
+      {modalDesbloqueo}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MainNav from '../components/layout/user/MainNav';
 import UserService from '../api/services/Userservice';
@@ -45,47 +45,36 @@ export default function AthleteDashboard({ onActionChange, onLogout, isDarkMode,
     }
   };
 
-  const [userData, setUserData] = useState({ name: '', id: null });
+  const [userData] = useState(() => ({
+    name: localStorage.getItem('user_name') || localStorage.getItem('userName') || '',
+    id: localStorage.getItem('user_id') || localStorage.getItem('userId'),
+  }));
   const [sleepData, setSleepData] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [sleepLoading, setSleepLoading] = useState(false);
+  const historialPedido = useRef(false);
+
+  // El historial de sueño solo lo usan sus dos pantallas: se pide al entrar a la primera, una vez.
+  const enSeccionSueno = effectiveAction === 'sueno' || effectiveAction === 'sueno_historial';
+  const cargarHistorialSueno = () => {
+    if (!userData.id) return Promise.resolve();
+    return UserService.getSleepHistoryByAthlete(userData.id)
+      .then((res) => {
+        const historial = res?.historial || res;
+        setSleepData(Array.isArray(historial) ? historial : []);
+      })
+      .catch((error) => {
+        historialPedido.current = false;
+        console.error('Error al cargar el historial de sueño:', error);
+      });
+  };
 
   useEffect(() => {
-    const storedName = localStorage.getItem("user_name") || localStorage.getItem("userName");
-    const storedId = localStorage.getItem("user_id") || localStorage.getItem("userId");
-
-    if (!storedName || !storedId) {
-      console.warn("Advertencia: No se encontraron las credenciales en localStorage.");
-      setIsLoading(false);
-      return;
-    }
-
-    setUserData({ name: storedName, id: storedId });
-
-    const fetchAthleteData = async () => {
-      try {
-        setIsLoading(true);
-        // Las rutinas las carga su propia vista (con filtros y paginación).
-        const [sleepRes] = await Promise.allSettled([
-          UserService.getSleepHistoryByAthlete(storedId),
-        ]);
-
-        if (sleepRes.status === 'fulfilled' && sleepRes.value) {
-          const sleepHistorial = sleepRes.value.historial || sleepRes.value;
-          setSleepData(Array.isArray(sleepHistorial) ? sleepHistorial : []);
-        }
-      } catch (error) {
-        console.error("Error de sincronización:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchAthleteData();
-  }, []);
-
-  if (isLoading) {
-    return <CargaCircular texto="Cargando" />;
-  }
+    if (!enSeccionSueno || historialPedido.current) return;
+    historialPedido.current = true;
+    setSleepLoading(true);
+    cargarHistorialSueno().finally(() => setSleepLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enSeccionSueno]);
 
   return (
     <MainNav
@@ -109,22 +98,17 @@ export default function AthleteDashboard({ onActionChange, onLogout, isDarkMode,
           {effectiveAction === 'rutina' && <RutinasAtleta />}
 
           {/* VISTA SUEÑO */}
-          {effectiveAction === 'sueno' && (
+          {enSeccionSueno && sleepLoading && <CargaCircular texto="Cargando" />}
+
+          {effectiveAction === 'sueno' && !sleepLoading && (
             <SleepQualityDashboard
               historial={sleepData}
-              onRegistrado={() => {
-                UserService.getSleepHistoryByAthlete(userData.id)
-                  .then((res) => {
-                    const historial = res?.historial || res;
-                    setSleepData(Array.isArray(historial) ? historial : []);
-                  })
-                  .catch(() => {});
-              }}
+              onRegistrado={cargarHistorialSueno}
             />
           )}
 
           {/* VISTA HISTORIAL DE SUEÑO */}
-          {effectiveAction === 'sueno_historial' && (
+          {effectiveAction === 'sueno_historial' && !sleepLoading && (
             <HistorialSuenoAtleta sleepData={sleepData} />
           )}
 

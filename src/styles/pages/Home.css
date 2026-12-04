@@ -8,7 +8,9 @@
   width: 100%;
   margin: 0;
   padding: 0;
-  overflow-x: hidden; /* Evita scrolls horizontales indeseados a nivel de página */
+  /* clip (no hidden): recorta lo que se sale de lado sin volver el contenedor una zona con su propio scroll.
+     Con hidden, la animación de entrada de las secciones (bajan 35px antes de aparecer) creaba un segundo scroll. */
+  overflow-x: clip;
 }
 
 /* Área principal donde fluyen las secciones de la Landing */

@@ -18,6 +18,7 @@ import exercisesService from "../../../api/services/ExercisesService";
 import RoutineService from "../../../api/services/RoutineService";
 import { notificar } from "../../../utils/notificar";
 import "../../../styles/components/trainer/BuilderPlanForm.css";
+import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
 
 // Hoy en hora de Caracas: las fechas que se programan son desde hoy en adelante.
 const hoyCaracas = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
@@ -367,8 +368,9 @@ export default function BuilderPlanFormAdmin({ plan = null, onSaved, onCancel, r
                 </div>
               </div>
 
+              <LeyendaRequeridos />
               <div className="form-group">
-                <label className="form-label">Entrenador responsable *</label>
+                <label className="form-label">Entrenador responsable<Requerido /></label>
                 <select
                   className="form-control"
                   value={entrenador}
@@ -387,7 +389,7 @@ export default function BuilderPlanFormAdmin({ plan = null, onSaved, onCancel, r
               </div>
 
               <div className="form-group">
-                <label className="form-label">Nombre del Plan *</label>
+                <label className="form-label">Nombre del Plan<Requerido /></label>
                 <input
                   type="text"
                   className="form-control"
@@ -423,7 +425,7 @@ export default function BuilderPlanFormAdmin({ plan = null, onSaved, onCancel, r
 
               <div className="form-grid">
                 <div className="form-group">
-                  <label className="form-label">Duración (Semanas)</label>
+                  <label className="form-label">Duración (Semanas)<Requerido /></label>
                     <input
                     type="number"
                     min="1"
@@ -441,7 +443,7 @@ export default function BuilderPlanFormAdmin({ plan = null, onSaved, onCancel, r
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Fecha de Inicio</label>
+                  <label className="form-label">Fecha de Inicio<Requerido /></label>
                   <input
                     type="date"
                     className="form-control"

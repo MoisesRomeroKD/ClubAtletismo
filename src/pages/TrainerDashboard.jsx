@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Users, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 
@@ -134,17 +134,19 @@ export default function TrainerDashboard({
   // Estado para la vista individual
   const [selectedIndividualId, setSelectedIndividualId] = useState(null);
 
+  // El resumen (240–390 KB) solo lo usan las secciones de sueño: se pide al entrar a la primera.
+  const enSeccionSueno = effectiveAction === 'sueno' || String(effectiveAction || '').startsWith('sueño');
+  const resumenPedido = useRef(false);
   useEffect(() => {
-    let active = true;
+    if (!enSeccionSueno || resumenPedido.current) return;
+    resumenPedido.current = true;
     UserService.getTrainerDashboardSummary({ sleep_period: SLEEP_PERIOD })
       .then((data) => {
-        if (!active) return;
         setTrainerData(data);
         setSleepRecords(data.sleep_records || []);
       })
-      .catch(() => { if (active) setSleepLoadError(true); });
-    return () => { active = false; };
-  }, []);
+      .catch(() => { resumenPedido.current = false; setSleepLoadError(true); });
+  }, [enSeccionSueno]);
 
   // Sincronización del Sidebar
   useEffect(() => {

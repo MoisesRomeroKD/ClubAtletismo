@@ -7,6 +7,13 @@ import ResumenTestsAtleta from '../../atleta/tests/ResumenTestsAtleta';
 import '../../../styles/components/atleta/TestsAtleta.css';
 import '../../../styles/components/admin/tests/AnalisisTests.css';
 
+// Fecha (AAAA-MM-DD, hora de Caracas) de hace un año: inicio del filtro "Desde" por defecto.
+const haceUnAno = () => {
+  const fecha = new Date();
+  fecha.setFullYear(fecha.getFullYear() - 1);
+  return fecha.toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
+};
+
 /*
  * ANÁLISIS DE TESTS (entrenador: solo sus tests y sus subáreas). Arriba, un resumen general (tests, resultados, ausencias y
  * atletas evaluados). Debajo, el análisis es POR ATLETA: se elige un atleta y se ven sus pruebas, una
@@ -38,7 +45,8 @@ const observacionDe = (fila) => {
 
 export default function AnalisisTestsTrainer() {
   const [catalogo, setCatalogo] = useState({ pruebas: [], subareas: [] });
-  const [filtros, setFiltros] = useState({ prueba: '', subarea: '', desde: '', hasta: '' });
+  // Por defecto, el último año (se puede borrar la fecha para ver todo el historial).
+  const [filtros, setFiltros] = useState(() => ({ prueba: '', subarea: '', desde: haceUnAno(), hasta: '' }));
   const [datos, setDatos] = useState({ clave: '', tests: [], resultados: [], error: '' });
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const [busqueda, setBusqueda] = useState('');
@@ -94,9 +102,21 @@ export default function AnalisisTestsTrainer() {
     });
     return [...unicos.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   }, [resultados]);
-  const opcionesAtleta = atletas.filter((atleta) => (
-    !busqueda.trim() || normalizar(`${atleta.nombre} ${atleta.cedula}`).includes(normalizar(busqueda.trim()))
+  const coincidenCon = (texto) => atletas.filter((atleta) => (
+    !texto.trim() || normalizar(`${atleta.nombre} ${atleta.cedula}`).includes(normalizar(texto.trim()))
   ));
+  const opcionesAtleta = coincidenCon(busqueda);
+  // Al escribir: si queda un solo atleta (o el nombre o la cédula coinciden exacto) se elige solo y se
+  // muestra su análisis, sin tener que abrir la lista. Con varios, se elige en la lista.
+  const buscarAtleta = (texto) => {
+    setBusqueda(texto);
+    const buscado = normalizar(texto.trim());
+    if (!buscado) return;
+    const coincidencias = coincidenCon(texto);
+    const exacto = coincidencias.find((fila) => normalizar(fila.nombre) === buscado || String(fila.cedula) === buscado);
+    const elegido = exacto || (coincidencias.length === 1 ? coincidencias[0] : null);
+    if (elegido) setAtletaId(String(elegido.id));
+  };
   const atleta = atletas.find((fila) => String(fila.id) === atletaId) || null;
 
   // Evaluaciones del atleta elegido (solo las suyas).
@@ -184,7 +204,7 @@ export default function AnalisisTestsTrainer() {
                 <input
                   type="search"
                   value={busqueda}
-                  onChange={(event) => setBusqueda(event.target.value)}
+                  onChange={(event) => buscarAtleta(event.target.value)}
                   placeholder="Buscar atleta por nombre o cédula..."
                   aria-label="Buscar atleta por nombre o cédula"
                 />

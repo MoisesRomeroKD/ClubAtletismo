@@ -5,6 +5,7 @@ import { notificar } from '../../utils/notificar';
 import UserService from '../../api/services/Userservice';
 import { useApplicationPermissions } from '../../context/ApplicationPermissionsContext';
 import '../../styles/components/admin/Preregistro.css';
+import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 
 // Reglas de formato (las mismas que valida el backend en apps/users/services.py).
 // Cédula: solo números, de 1.000.000 a 49.999.999.
@@ -101,7 +102,7 @@ const MASIVO_POR_ROL = {
     columnas: [['cedula', 12], ['nombres', 18], ['apellidos', 20], ['correo', 26], ['telefono', 14], ['subareas', 28]],
     ejemplos: [
       { cedula: '15678901', nombres: 'Carlos Luis', apellidos: 'Mendez Rojas', correo: 'carlos.mendez@gmail.com', telefono: '04121234567', subareas: '100m, 200m' },
-      { cedula: '16789012', nombres: 'Rosa Elena', apellidos: 'Diaz Torres', correo: 'rosa.diaz@gmail.com', telefono: '', subareas: 'Salto Alto' },
+      { cedula: '16789012', nombres: 'Rosa Elena', apellidos: 'Diaz Torres', correo: 'rosa.diaz@gmail.com', telefono: '04241234567', subareas: 'Salto Alto' },
     ],
   },
   Administrador: {
@@ -683,9 +684,10 @@ const Preregistro = () => {
         </div>
 
         <form onSubmit={handleSubmitIndividual} className="preregistro-form">
+          <LeyendaRequeridos />
           {individualStep === 1 && <>
           <div className="preregistro-campo">
-            <label htmlFor="atleta_cedula">Cédula</label>
+            <label htmlFor="atleta_cedula">Cédula<Requerido /></label>
             <input
               id="atleta_cedula"
               type="text"
@@ -730,7 +732,7 @@ const Preregistro = () => {
 
           {cedulaLibre && <>
           <div className="preregistro-campo">
-            <label htmlFor="atleta_nombres">Nombres</label>
+            <label htmlFor="atleta_nombres">Nombres<Requerido /></label>
             <input
               id="atleta_nombres"
               type="text"
@@ -748,7 +750,7 @@ const Preregistro = () => {
           </div>
 
           <div className="preregistro-campo">
-            <label htmlFor="atleta_apellidos">Apellidos</label>
+            <label htmlFor="atleta_apellidos">Apellidos<Requerido /></label>
             <input
               id="atleta_apellidos"
               type="text"
@@ -766,7 +768,7 @@ const Preregistro = () => {
           </div>
 
           <div className="preregistro-campo">
-            <label htmlFor="atleta_fecha_nacimiento">Fecha de Nacimiento</label>
+            <label htmlFor="atleta_fecha_nacimiento">Fecha de Nacimiento<Requerido /></label>
             <input
               id="atleta_fecha_nacimiento"
               type="date"
@@ -781,7 +783,7 @@ const Preregistro = () => {
           </div>
 
           <div className="preregistro-campo">
-            <label htmlFor="atleta_correo">Correo Electrónico</label>
+            <label htmlFor="atleta_correo">Correo Electrónico<Requerido /></label>
             <input
               id="atleta_correo"
               type="email"
@@ -798,7 +800,7 @@ const Preregistro = () => {
           </div>
 
           <div className="preregistro-campo">
-            <label htmlFor="atleta_subarea">Subárea</label>
+            <label htmlFor="atleta_subarea">Subárea<Requerido /></label>
             <select id="atleta_subarea" name="subarea_id" value={formData.subarea_id} onChange={handleInputChange} required>
               <option value="">Elige la subárea</option>
               {areasOrdenadas.map((area) => (
@@ -810,7 +812,7 @@ const Preregistro = () => {
           </div>
 
           <div className="preregistro-campo">
-            <label htmlFor="atleta_turno">Turno</label>
+            <label htmlFor="atleta_turno">Turno<Requerido /></label>
             <select id="atleta_turno" name="turno" value={formData.turno} onChange={handleInputChange} required>
               <option value="manana">Mañana (8:00 a 11:30)</option>
               <option value="tarde">Tarde (13:00 a 17:30)</option>
@@ -842,6 +844,11 @@ const Preregistro = () => {
           <p className="preregistro-nota-subarea">
             Si no eliges entrenador, se le asigna después en Atletas → Editar. Las subáreas también se pueden cambiar ahí.
           </p>
+          {formData.subarea_id && !formData.entrenador_id && (
+            <p className="recordatorio-campo" role="status">
+              Recuerda asignarle un entrenador: mientras no tenga, el atleta no aparece en la lista de ningún entrenador.
+            </p>
+          )}
 
           {/* Discapacidades del atleta: siempre visible; puede tener varias o ninguna. */}
           <fieldset className="preregistro-discapacidades">
@@ -873,7 +880,7 @@ const Preregistro = () => {
           {individualStep === 2 && <>
           {/* Cédula del representante: también busca a los ya registrados */}
           <div className="preregistro-field preregistro-rep-buscar">
-            <label htmlFor="representante_cedula">Cédula del representante</label>
+            <label htmlFor="representante_cedula">Cédula del representante<Requerido /></label>
             {representanteElegido ? (
               <div className="preregistro-rep-elegido">
                 <div>
@@ -934,23 +941,23 @@ const Preregistro = () => {
 
           {!representanteElegido && <>
           <div className="preregistro-field">
-            <label htmlFor="representante_nombres">Nombres del representante</label>
+            <label htmlFor="representante_nombres">Nombres del representante<Requerido /></label>
             <input id="representante_nombres" type="text" name="representante_nombres" value={formData.representante_nombres} onChange={handleInputChange} readOnly={repEsPersonal} required pattern={PATRON_NOMBRE} maxLength={60} title={AYUDA_NOMBRE} {...validacion('representante_nombres')} />
             {renderAviso('representante_nombres')}
           </div>
           <div className="preregistro-field">
-            <label htmlFor="representante_apellidos">Apellidos del representante</label>
+            <label htmlFor="representante_apellidos">Apellidos del representante<Requerido /></label>
             <input id="representante_apellidos" type="text" name="representante_apellidos" value={formData.representante_apellidos} onChange={handleInputChange} readOnly={repEsPersonal} required pattern={PATRON_NOMBRE} maxLength={60} title={AYUDA_NOMBRE} {...validacion('representante_apellidos')} />
             {renderAviso('representante_apellidos')}
           </div>
           <div className="preregistro-field">
-            <label htmlFor="representante_telefono">Teléfono del representante</label>
+            <label htmlFor="representante_telefono">Teléfono del representante<Requerido /></label>
             <input id="representante_telefono" type="tel" inputMode="numeric" name="representante_telefono" value={formData.representante_telefono} onChange={handleInputChange} readOnly={telefonoDelPerfil} required pattern={PATRON_TELEFONO} maxLength={11} title={AYUDA_TELEFONO} placeholder="Ej. 04141234567" {...validacion('representante_telefono')} />
             {renderAviso('representante_telefono')}
           </div>
           </>}
           <div className="preregistro-field">
-            <label htmlFor="representante_relacion">Relación con el atleta</label>
+            <label htmlFor="representante_relacion">Relación con el atleta<Requerido /></label>
             <select id="representante_relacion" name="representante_relacion" value={formData.representante_relacion} onChange={handleInputChange} required>
               <option value="Madre">Madre</option>
               <option value="Padre">Padre</option>
@@ -1085,33 +1092,34 @@ const Preregistro = () => {
           </h3>
 
           <form onSubmit={handleSubmitIndividual} className="preregistro-form">
+            <LeyendaRequeridos />
             <div className="preregistro-field">
-              <label htmlFor="cedula">Cédula</label>
+              <label htmlFor="cedula">Cédula<Requerido /></label>
               <input id="cedula" type="text" inputMode="numeric" name="cedula" value={formData.cedula} onChange={handleInputChange} required pattern={PATRON_CEDULA} maxLength={8} title={AYUDA_CEDULA} placeholder="Ej. 12345678" {...validacion('cedula')} />
             {renderAviso('cedula')}
             </div>
             <div className="preregistro-field">
-              <label htmlFor="nombres">Nombres</label>
+              <label htmlFor="nombres">Nombres<Requerido /></label>
               <input id="nombres" type="text" name="nombres" value={formData.nombres} onChange={handleInputChange} required pattern={PATRON_NOMBRE} maxLength={60} title={AYUDA_NOMBRE} placeholder="Nombres completos" {...validacion('nombres')} />
             {renderAviso('nombres')}
             </div>
             <div className="preregistro-field">
-              <label htmlFor="apellidos">Apellidos</label>
+              <label htmlFor="apellidos">Apellidos<Requerido /></label>
               <input id="apellidos" type="text" name="apellidos" value={formData.apellidos} onChange={handleInputChange} required pattern={PATRON_NOMBRE} maxLength={60} title={AYUDA_NOMBRE} placeholder="Apellidos completos" {...validacion('apellidos')} />
             {renderAviso('apellidos')}
             </div>
             <div className="preregistro-field">
-              <label htmlFor="correo">Correo Electrónico</label>
+              <label htmlFor="correo">Correo Electrónico<Requerido /></label>
               <input id="correo" type="email" name="correo" value={formData.correo} onChange={handleInputChange} required pattern={PATRON_GMAIL} title={AYUDA_GMAIL} placeholder="nombre@gmail.com" {...validacion('correo')} />
               {renderAviso('correo')}
             </div>
             <div className="preregistro-field">
-              <label htmlFor="telefono">Teléfono</label>
-              <input id="telefono" type="tel" inputMode="numeric" name="telefono" value={formData.telefono} onChange={handleInputChange} pattern={PATRON_TELEFONO} maxLength={11} title={AYUDA_TELEFONO} placeholder="Ej. 04141234567" {...validacion('telefono')} />
+              <label htmlFor="telefono">Teléfono<Requerido /></label>
+              <input id="telefono" type="tel" inputMode="numeric" name="telefono" value={formData.telefono} onChange={handleInputChange} required pattern={PATRON_TELEFONO} maxLength={11} title={AYUDA_TELEFONO} placeholder="Ej. 04141234567" {...validacion('telefono')} />
             {renderAviso('telefono')}
             </div>
             <fieldset className="preregistro-field preregistro-field--ancho preregistro-subareas">
-              <legend>Subáreas donde va a entrenar</legend>
+              <legend>Subáreas donde va a entrenar<Requerido /></legend>
               {!catalogoSubareas.length && <p className="preregistro-nota-subarea">No hay subáreas creadas. Créalas en Áreas y Subáreas.</p>}
               <div className="preregistro-subareas-areas">
               {areasOrdenadas.map((area) => (
@@ -1151,23 +1159,24 @@ const Preregistro = () => {
           </h3>
 
           <form onSubmit={handleSubmitIndividual} className="preregistro-form">
+            <LeyendaRequeridos />
             <div className="preregistro-field">
-              <label htmlFor="cedula">Cédula</label>
+              <label htmlFor="cedula">Cédula<Requerido /></label>
               <input id="cedula" type="text" inputMode="numeric" name="cedula" value={formData.cedula} onChange={handleInputChange} required pattern={PATRON_CEDULA} maxLength={8} title={AYUDA_CEDULA} placeholder="Ej. 12345678" {...validacion('cedula')} />
             {renderAviso('cedula')}
             </div>
             <div className="preregistro-field">
-              <label htmlFor="nombres">Nombres</label>
+              <label htmlFor="nombres">Nombres<Requerido /></label>
               <input id="nombres" type="text" name="nombres" value={formData.nombres} onChange={handleInputChange} required pattern={PATRON_NOMBRE} maxLength={60} title={AYUDA_NOMBRE} placeholder="Nombres completos" {...validacion('nombres')} />
             {renderAviso('nombres')}
             </div>
             <div className="preregistro-field">
-              <label htmlFor="apellidos">Apellidos</label>
+              <label htmlFor="apellidos">Apellidos<Requerido /></label>
               <input id="apellidos" type="text" name="apellidos" value={formData.apellidos} onChange={handleInputChange} required pattern={PATRON_NOMBRE} maxLength={60} title={AYUDA_NOMBRE} placeholder="Apellidos completos" {...validacion('apellidos')} />
             {renderAviso('apellidos')}
             </div>
             <div className="preregistro-field">
-              <label htmlFor="correo">Correo Electrónico</label>
+              <label htmlFor="correo">Correo Electrónico<Requerido /></label>
               <input id="correo" type="email" name="correo" value={formData.correo} onChange={handleInputChange} required pattern={PATRON_GMAIL} title={AYUDA_GMAIL} placeholder="nombre@gmail.com" {...validacion('correo')} />
               {renderAviso('correo')}
             </div>

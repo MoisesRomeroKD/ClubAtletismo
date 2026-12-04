@@ -127,7 +127,9 @@
   display: inline-flex;
   align-items: center;
   background-color: var(--brand-primary, #000615);
-  color: var(--clr-blanco, var(--clr-blanco-pura));
+  /* El fondo es negro en el tema claro y blanco en el oscuro: el texto toma el color contrario
+     (antes era siempre blanco y en el tema oscuro no se veía). */
+  color: var(--bg-main);
   padding: 0.875rem 1.75rem;
   font-family: 'Anton', sans-serif;
   text-transform: uppercase;

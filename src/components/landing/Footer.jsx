@@ -1,4 +1,5 @@
 import React from 'react';
+import { Mail, Phone } from 'lucide-react';
 import '../../styles/sections/Footer.css'; 
 
 export default function Footer() {
@@ -13,7 +14,7 @@ export default function Footer() {
             <div className="footer-logo-block">
               <img
                 src="/assets/logo.png"
-                alt="Liceo Caracas Logo"
+                alt="Logo del Liceo Caracas"
                 className="topbar-logo-img"
                 loading='lazy'
               />
@@ -34,25 +35,31 @@ export default function Footer() {
             <h4 className="footer-section-heading">Contacto</h4>
             <ul className="footer-contact-list">
               <li className="contact-item">
-                <span className="material-symbols-outlined footer-icon-red">mail</span>
+                <Mail size={18} className="footer-icon-red" aria-hidden="true" />
                 <span>contacto@liceocaracas.ve</span>
               </li>
               <li className="contact-item">
-                <span className="material-symbols-outlined footer-icon-red">call</span>
+                <Phone size={18} className="footer-icon-red" aria-hidden="true" />
                 <span>+58 212 555 1234</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="footer-bottom-bar">
-          <p className="footer-copyright-text">
-            © 2026 CLUB ATLETISMO LICEO CARACAS. ALL RIGHTS RESERVED.
+        {/* Coletilla académica: el sistema lo hicieron estudiantes de la UPTEC-MS. */}
+        <div className="footer-creditos">
+          <img
+            src="/assets/uptec-ms.svg"
+            alt="Logo de la UPTEC-MS"
+            className="footer-creditos-logo"
+            width="44"
+            height="45"
+            loading="lazy"
+          />
+          <p className="footer-creditos-texto">
+            <span>Producto elaborado por estudiantes de la <strong>UPTEC-MS</strong></span>
+            <span className="footer-creditos-nombres">Frank Bautista · Moisés Romero</span>
           </p>
-          <div className="footer-legal-links">
-            <a href="#" className="footer-legal-link">Privacy Policy</a>
-            <a href="#" className="footer-legal-link">Terms of Service</a>
-          </div>
         </div>
       </div>
     </footer>

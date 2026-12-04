@@ -29,11 +29,11 @@ const PERMISSION_DESCRIPTIONS = {
   editar_descanso: 'Permite corregir la calidad de sueño ya guardada, hasta una semana después de su fecha.',
   ver_test: 'Permite consultar todos los tests programados y sus resultados.',
   registrar_test: 'Permite crear tests y registrar sus resultados en la planilla (entrenador, en sus subáreas).',
-  editar_test: 'Permite rectificar un test programado (o vencido): fecha, observaciones, prueba, atletas convocados o cancelarlo. El entrenador, en los tests que creó; el administrador, en cualquiera.',
+  editar_test: 'Permite editar un test programado o reprogramarlo si está vencido: fecha, observaciones, prueba, atletas convocados o cancelarlo. El entrenador, en los tests que creó; el administrador, en cualquiera.',
   desbloquear_usuarios: 'Permite al administrador desbloquear, desde las listas de atletas, entrenadores y administradores, una cuenta bloqueada por 3 intentos fallidos. Queda en la auditoría.',
   eliminar_test: 'Permite al administrador eliminar un test que no tiene ningún resultado ni ausencia cargada. Con resultados, solo se puede cancelar.',
   suplir_entrenador: 'Suplencia: cuando falta el entrenador responsable, permite cargar resultados y finalizar tests de cualquier entrenador, y registrar mediciones de cineantropometría en cualquier subárea. Queda guardado quién registró cada resultado.',
-  corregir_resultados_test: 'Permite corregir los resultados de un test ya finalizado, hasta una semana después de su fecha.',
+  corregir_resultados_test: 'Permite rectificar los resultados de un test ya finalizado (corregir un resultado mal cargado), hasta una semana después de su fecha.',
   asignar_test: 'Permite al administrador crear pruebas y asignar tests en cualquier subárea, eligiendo al entrenador responsable que registrará los resultados.',
   crear_plan: 'Permite al administrador crear planes de entrenamiento para el entrenador que elija (a sus atletas o subáreas) y editar cualquier plan.',
   editar_plan: 'Permite al entrenador editar los planes de entrenamiento que él creó, aunque ya estén publicados.',
@@ -432,6 +432,7 @@ const RolesPermisos = () => {
                 <table className="roles-lista-tabla">
                   <thead>
                     <tr>
+                      <th>Ref.</th>
                       <th>Nombre</th>
                       <th>Cédula</th>
                       <th>Rol</th>
@@ -443,6 +444,7 @@ const RolesPermisos = () => {
                   <tbody>
                     {usuariosPagina.length ? usuariosPagina.map((user) => (
                       <tr key={user.id}>
+                        <td className="ref-usuario">{user.id}</td>
                         <td className="roles-lista-nombre">{user.nombre || user.username}</td>
                         <td>{user.cedula || '—'}</td>
                         <td><span className="roles-lista-rol">{etiquetaRol(user.rol)}</span></td>
@@ -452,7 +454,7 @@ const RolesPermisos = () => {
                       </tr>
                     )) : (
                       <tr>
-                        <td colSpan="6" className="roles-lista-vacia">No hay administradores ni entrenadores que coincidan.</td>
+                        <td colSpan="7" className="roles-lista-vacia">No hay administradores ni entrenadores que coincidan.</td>
                       </tr>
                     )}
                   </tbody>
@@ -466,7 +468,7 @@ const RolesPermisos = () => {
                       <strong>{user.nombre || user.username}</strong>
                       <span className="roles-lista-rol">{etiquetaRol(user.rol)}</span>
                     </div>
-                    <small>Cédula: {user.cedula || '—'}</small>
+                    <small>Cédula: {user.cedula || '—'} · <span className="ref-usuario">Ref. {user.id}</span></small>
                     {user.email && <small className="roles-lista-correo">{user.email}</small>}
                     <small>Estado: {estadoDe(user)}</small>
                     {botonDetalle(user)}
