@@ -76,6 +76,9 @@ export default function AthleteDashboard({ onActionChange, onLogout, isDarkMode,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enSeccionSueno]);
 
+  // El inicio, los tests y los análisis de sueño y asistencia usan todo el ancho (sus propias grillas se reorganizan según la pantalla).
+  const anchoCompleto = ['home', 'tests', 'sueno_historial', 'asistencia', 'asistencias'].includes(effectiveAction);
+
   return (
     <MainNav
       role="atleta"
@@ -87,7 +90,7 @@ export default function AthleteDashboard({ onActionChange, onLogout, isDarkMode,
       onToggleTheme={onToggleTheme}
     >
       <div className="dashboard-page" style={{ padding: '1.5rem', backgroundColor: 'var(--bg-main)', minHeight: '100vh' }}>
-        <div className="dashboard-content" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+        <div className="dashboard-content" style={{ width: '100%', maxWidth: anchoCompleto ? 'none' : '1200px', margin: '0 auto', padding: anchoCompleto ? 0 : undefined }}>
 
           {/* VISTA HOME (datos reales del backend) */}
           {effectiveAction === 'home' && (
@@ -114,20 +117,11 @@ export default function AthleteDashboard({ onActionChange, onLogout, isDarkMode,
 
           {/* VISTA ASISTENCIA */}
           {(effectiveAction === 'asistencia' || effectiveAction === 'asistencias') && (
-            <div className="dashboard-card width-full" style={{ padding: '1.5rem', backgroundColor: 'var(--bg-card)', borderRadius: '12px' }}>
-              <AsistenciaAtletaView 
-                athleteId={userData.id} 
-                athleteName={userData.name} 
-              />
-            </div>
+            <AsistenciaAtletaView athleteId={userData.id} athleteName={userData.name} />
           )}
 
           {/* VISTA TESTS (solo consulta) */}
-{effectiveAction === 'tests' && (
-  <div className="dashboard-card width-full">
-    <TestsAtleta />
-  </div>
-)}
+{effectiveAction === 'tests' && <TestsAtleta />}
 
 {/* VISTA ANTROPOMETRÍA */}
 {(effectiveAction === 'antropometria' || effectiveAction === 'antropometría') && (

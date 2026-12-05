@@ -4,6 +4,7 @@ import { getAdminSidebarModules } from '../layout/user/SidebarAdmin';
 import { useApplicationPermissions } from '../../context/ApplicationPermissionsContext';
 import UserService from '../../api/services/Userservice';
 import PasswordToggleButton from '../auth/PasswordToggleButton';
+import { AYUDA_CLAVE, CLAVE_MAX, errorLongitudClave } from '../../utils/contrasena';
 import '../../styles/components/admin/MiPerfilViewAdmin.css';
 import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 
@@ -116,6 +117,11 @@ export default function MiPerfilViewAdmin() {
   };
 
   const handleValidarOTP = async () => {
+    const errorLongitud = errorLongitudClave(newPassword);
+    if (errorLongitud) {
+      setPasswordError(errorLongitud);
+      return;
+    }
     try {
       setPasswordLoading(true);
       setPasswordError('');
@@ -292,7 +298,8 @@ export default function MiPerfilViewAdmin() {
                         type={showNewPassword ? 'text' : 'password'}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="Mínimo 12 caracteres"
+                        placeholder={AYUDA_CLAVE}
+                        maxLength={CLAVE_MAX}
                       />
                       <div className="admin-profile-password-toggle">
                         <PasswordToggleButton
@@ -311,6 +318,7 @@ export default function MiPerfilViewAdmin() {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Repite tu contraseña"
+                        maxLength={CLAVE_MAX}
                       />
                       <div className="admin-profile-password-toggle">
                         <PasswordToggleButton

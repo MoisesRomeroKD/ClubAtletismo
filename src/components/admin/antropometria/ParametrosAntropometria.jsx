@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import CineantropometriaService from '../../../api/services/Cineantropometriaservice';
 import { useApplicationPermissions } from '../../../context/ApplicationPermissionsContext';
+import InfoAyuda from '../../layout/InfoAyuda';
 import '../../../styles/components/admin/antropometria/ParametrosAntropometria.css';
 import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
 
@@ -154,12 +155,14 @@ export default function ParametrosAntropometria() {
   return (
     <div className="param-antro">
       <header className="param-antro-header">
-        <h2>Parámetros de antropometría</h2>
-        <p>
-          Cada eje convierte su medición en un puntaje de 0 a 100. Aquí defines qué valor vale 0 y cuál vale 100,
-          y el rango que se acepta al registrar cada medición (nunca fuera del tope interno de seguridad).
-          Los cambios aplican a las mediciones que se registren desde ahora; las ya guardadas no cambian.
-        </p>
+        <h2>
+          Parámetros de cineantropometría
+          <InfoAyuda>
+            Cada eje convierte su medición en un puntaje de 0 a 100. Aquí defines qué valor vale 0 y cuál vale 100,
+            y el rango que se acepta al registrar cada medición (nunca fuera del tope interno de seguridad).
+            Los cambios aplican a las mediciones que se registren desde ahora; las ya guardadas no cambian.
+          </InfoAyuda>
+        </h2>
       </header>
 
       {estado.cargando && <p className="param-antro-vacio">Cargando configuración...</p>}

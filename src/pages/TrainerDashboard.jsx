@@ -172,12 +172,12 @@ export default function TrainerDashboard({
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
       switch (timeRange) {
-        case 'day': return diffDays === 0;
-        case 'week': return diffDays >= 0 && diffDays <= 7;
-        case 'month': return diffDays >= 0 && diffDays <= 30;
-        case 'quarter': return diffDays >= 0 && diffDays <= 90;
-        case 'semester': return diffDays >= 0 && diffDays <= 180;
-        case 'year': return diffDays >= 0 && diffDays <= 365;
+        // Hoy y los días anteriores hasta completar el período (Semana = 7 días, Mes = 30...)
+        case 'week': return diffDays >= 0 && diffDays < 7;
+        case 'month': return diffDays >= 0 && diffDays < 30;
+        case 'quarter': return diffDays >= 0 && diffDays < 90;
+        case 'semester': return diffDays >= 0 && diffDays < 180;
+        case 'year': return diffDays >= 0 && diffDays < 365;
         default: return true;
       }
     });
@@ -232,11 +232,15 @@ export default function TrainerDashboard({
     const pendingToday = trainerData?.sleep?.pending_today || 0;
     const registeredToday = totalAthletes - pendingToday;
     const registeredPct = totalAthletes ? Math.round((registeredToday / totalAthletes) * 100) : 0;
-    const todayQualities = myAthletes
-      .map((athlete) => getAthleteStats(athlete.id).todayRecord?.quality)
+    // Promedio de todas las noches del período elegido (Día, Semana, Mes...), no solo de hoy:
+    // así coincide con "Promedio en el periodo seleccionado".
+    const misIds = new Set(myAthletes.map((athlete) => athlete.id));
+    const calidadesPeriodo = activeSleepRecords
+      .filter((record) => misIds.has(record.athleteId))
+      .map((record) => record.quality)
       .filter((quality) => typeof quality === 'number');
-    const avgQualityToday = todayQualities.length
-      ? Math.round((todayQualities.reduce((sum, q) => sum + q, 0) / todayQualities.length) * 10) / 10
+    const avgQualityToday = calidadesPeriodo.length
+      ? Math.round((calidadesPeriodo.reduce((sum, q) => sum + q, 0) / calidadesPeriodo.length) * 10) / 10
       : 0;
 
     return {
@@ -461,7 +465,8 @@ export default function TrainerDashboard({
                 setTimeRange={setTimeRange}
                 getIndividualStats={(id) => {
                   const { avgQuality, records, todayRecord } = getAthleteStats(id);
-                  const expectedDays = timeRange === 'week' ? 7 : timeRange === 'month' ? 30 : 1;
+                  // Días del período: la consistencia es cuántos de esos días registró.
+                  const expectedDays = { week: 7, month: 30, quarter: 90, semester: 180, year: 365 }[timeRange] || 7;
                   const compliancePct = Math.min(Math.round((records.length / expectedDays) * 100), 100) || 0;
                   const individualPoints = records.map(r => r.quality);
 

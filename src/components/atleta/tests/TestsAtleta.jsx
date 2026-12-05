@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import TestService from '../../../api/services/Testservice';
 import ResumenTestsAtleta from './ResumenTestsAtleta';
 import '../../../styles/components/atleta/TestsAtleta.css';
@@ -32,6 +32,17 @@ const observacionDe = (fila) => {
 
 export default function TestsAtleta() {
   const [estado, setEstado] = useState({ cargando: true, filas: [], error: '' });
+  const [prueba, setPrueba] = useState('');
+
+  // Pruebas del atleta para el selector (orden alfabético) y las filas de la prueba elegida.
+  const pruebas = useMemo(
+    () => [...new Set(estado.filas.map((fila) => fila.prueba).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')),
+    [estado.filas],
+  );
+  const filas = useMemo(
+    () => (prueba ? estado.filas.filter((fila) => fila.prueba === prueba) : estado.filas),
+    [estado.filas, prueba],
+  );
 
   useEffect(() => {
     let activo = true;
@@ -45,7 +56,15 @@ export default function TestsAtleta() {
     <div className="tests-atl">
       <header className="tests-atl-header">
         <h2>Mis tests</h2>
-        <p>Tu evolución en cada prueba y el historial de tests que te asignó tu entrenador.</p>
+        {pruebas.length > 1 && (
+          <label className="tests-atl-selector">
+            <span>Prueba</span>
+            <select value={prueba} onChange={(event) => setPrueba(event.target.value)}>
+              <option value="">Todas las pruebas</option>
+              {pruebas.map((nombre) => <option key={nombre} value={nombre}>{nombre}</option>)}
+            </select>
+          </label>
+        )}
       </header>
 
       {estado.cargando ? (
@@ -56,7 +75,7 @@ export default function TestsAtleta() {
         <p className="tests-atl-vacio">Todavía no tienes tests asignados.</p>
       ) : (
         <>
-        <ResumenTestsAtleta filas={estado.filas} />
+        <ResumenTestsAtleta filas={filas} />
         <h3 className="tests-atl-subtitulo">Historial</h3>
         <div className="responsive-list">
           <div className="responsive-list__table tests-atl-tabla-wrap">
@@ -65,7 +84,7 @@ export default function TestsAtleta() {
                 <tr><th>Fecha</th><th>Prueba</th><th>Subárea</th><th>Entrenador</th><th>Estado</th><th>Mi resultado</th><th>Observación</th></tr>
               </thead>
               <tbody>
-                {estado.filas.map((fila) => (
+                {filas.map((fila) => (
                   <tr key={fila.id}>
                     <td>{formatFecha(fila.fecha)}</td>
                     <td className="tests-atl-fuerte">{fila.prueba}</td>
@@ -81,7 +100,7 @@ export default function TestsAtleta() {
           </div>
           <div className="responsive-list__cards">
             <div className="tests-atl-cards">
-              {estado.filas.map((fila) => (
+              {filas.map((fila) => (
                 <article className="tests-atl-card" key={fila.id}>
                   <div className="tests-atl-card-head">
                     <h4>{fila.prueba}</h4>

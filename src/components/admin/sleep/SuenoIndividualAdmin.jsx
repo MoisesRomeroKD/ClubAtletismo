@@ -10,7 +10,6 @@ import '../../../styles/components/admin/sleep/SuenoIndividualAdmin.css';
  * El historial de un atleta se pide solo al abrir su detalle (antes se descargaban los de todos).
  */
 const PERIODOS = [
-  ['day', 'Día'],
   ['week', 'Semana'],
   ['month', 'Mes'],
   ['quarter', 'Trimestre'],

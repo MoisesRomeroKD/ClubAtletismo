@@ -22,14 +22,6 @@ const formatFecha = (iso) => {
 };
 const numero = (valor, unidad = '') => (valor === null || valor === undefined ? '—' : `${valor}${unidad}`);
 
-// En palabras, para que el atleta sepa qué significa el puntaje.
-const nivel = (puntaje) => {
-  if (puntaje === null || puntaje === undefined) return '';
-  if (puntaje >= 70) return 'Alto';
-  if (puntaje >= 40) return 'Medio';
-  return 'Bajo';
-};
-
 function Cambio({ actual, anterior }) {
   if (actual === null || actual === undefined || anterior === null || anterior === undefined) return null;
   const diferencia = Math.round((actual - anterior) * 10) / 10;
@@ -153,6 +145,22 @@ function CompararEvaluaciones({ evaluaciones }) {
   );
 }
 
+const POR_PAGINA = 14;
+
+function Paginacion({ pagina, paginas, total, onChange }) {
+  if (paginas <= 1) return null;
+  return (
+    <div className="antro-atl-paginacion">
+      <span>{total} mediciones · {POR_PAGINA} por página</span>
+      <div>
+        <button type="button" onClick={() => onChange(pagina - 1)} disabled={pagina <= 1}>← Anterior</button>
+        <span>Página {pagina} de {paginas}</span>
+        <button type="button" onClick={() => onChange(pagina + 1)} disabled={pagina >= paginas}>Siguiente →</button>
+      </div>
+    </div>
+  );
+}
+
 function TooltipEjes({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
@@ -167,6 +175,7 @@ function TooltipEjes({ active, payload, label }) {
 
 export default function AntropometriaAtletaView() {
   const [estado, setEstado] = useState({ cargando: true, evaluaciones: [], error: '' });
+  const [pagina, setPagina] = useState(1);
 
   useEffect(() => {
     let activo = true;
@@ -190,7 +199,7 @@ export default function AntropometriaAtletaView() {
   if (!evaluaciones.length) {
     return (
       <div className="antro-atl">
-        <h2 className="antro-atl-titulo">Mi antropometría</h2>
+        <h2 className="antro-atl-titulo">Mi cineantropometría</h2>
         <p className="antro-atl-vacio">
           Todavía no tienes mediciones. Cuando tu entrenador registre una, aquí verás tus 6 ejes y tu evolución.
         </p>
@@ -200,20 +209,18 @@ export default function AntropometriaAtletaView() {
 
   const actual = evaluaciones[evaluaciones.length - 1];
   const anterior = evaluaciones.length > 1 ? evaluaciones[evaluaciones.length - 2] : null;
-  const radar = CINE_AXES.map(([eje, etiqueta]) => ({ eje: etiqueta, actual: actual.ejes?.[eje] ?? null }));
-  const ejesOrdenados = CINE_AXES
-    .map(([eje, etiqueta]) => ({ eje, etiqueta, puntaje: actual.ejes?.[eje] ?? null }))
-    .filter((fila) => fila.puntaje !== null)
-    .sort((a, b) => b.puntaje - a.puntaje);
-  const fuertes = ejesOrdenados.slice(0, 2).map((fila) => fila.etiqueta);
+
+  // Historial: de la más reciente a la más antigua, 14 por página.
+  const recientes = [...evaluaciones].reverse();
+  const paginas = Math.max(1, Math.ceil(recientes.length / POR_PAGINA));
+  const paginaActual = Math.min(pagina, paginas);
+  const visibles = recientes.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
+  const paginacion = <Paginacion pagina={paginaActual} paginas={paginas} total={recientes.length} onChange={setPagina} />;
 
   return (
     <div className="antro-atl">
       <header className="antro-atl-encabezado">
-        <h2 className="antro-atl-titulo">Mi antropometría</h2>
-        <p>
-          Cada eje va de 0 a 100: mientras más alto, mejor. Sirve para saber en qué subárea puedes rendir más.
-        </p>
+        <h2 className="antro-atl-titulo">Mi cineantropometría</h2>
       </header>
 
       <div className="antro-atl-kpis">
@@ -232,51 +239,6 @@ export default function AntropometriaAtletaView() {
         </div>
       </div>
 
-      {fuertes.length > 0 && (
-        <p className="antro-atl-destacado">
-          Tus puntos más fuertes hoy: <strong>{fuertes.join(' y ')}</strong>.
-        </p>
-      )}
-
-      <div className="antro-atl-grid">
-        <section className="antro-atl-panel">
-          <h3>Tus 6 ejes (última medición)</h3>
-          <div className="antro-atl-radar" role="img" aria-label="Puntaje de los 6 ejes">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radar} outerRadius="70%">
-                <PolarGrid stroke="var(--border-main)" />
-                <PolarAngleAxis dataKey="eje" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} />
-                <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                <Radar name={`Última (${formatFecha(actual.fecha)})`} dataKey="actual" stroke="var(--func-primary)" fill="var(--func-primary)" fillOpacity={0.25} strokeWidth={2} />
-                <Tooltip content={<TooltipEjes />} />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-
-        <section className="antro-atl-panel">
-          <h3>Puntaje por eje</h3>
-          <ul className="antro-atl-ejes">
-            {CINE_AXES.map(([eje, etiqueta]) => {
-              const puntaje = actual.ejes?.[eje] ?? null;
-              return (
-                <li key={eje}>
-                  <div className="antro-atl-eje-cabecera">
-                    <span>{etiqueta}</span>
-                    <span>
-                      <strong>{numero(puntaje)}</strong> <small>{nivel(puntaje)}</small>
-                    </span>
-                  </div>
-                  <div className="antro-atl-barra" aria-hidden="true">
-                    <span style={{ width: `${Math.max(0, Math.min(100, puntaje || 0))}%` }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
-
       <section className="antro-atl-panel">
         <h3>Comparar evaluaciones</h3>
         <CompararEvaluaciones evaluaciones={[...evaluaciones].reverse()} />
@@ -284,6 +246,7 @@ export default function AntropometriaAtletaView() {
 
       <section className="antro-atl-panel">
         <h3>Historial de mediciones</h3>
+        {paginacion}
         <div className="responsive-list">
           <div className="responsive-list__table antro-atl-tabla-wrap">
             <table className="antro-atl-tabla">
@@ -294,7 +257,7 @@ export default function AntropometriaAtletaView() {
                 </tr>
               </thead>
               <tbody>
-                {[...evaluaciones].reverse().map((evaluacion) => (
+                {visibles.map((evaluacion) => (
                   <tr key={evaluacion.id}>
                     <td>{formatFecha(evaluacion.fecha)}</td>
                     <td>{evaluacion.subarea}</td>
@@ -307,7 +270,7 @@ export default function AntropometriaAtletaView() {
             </table>
           </div>
           <ul className="responsive-list__cards antro-atl-filas">
-            {[...evaluaciones].reverse().map((evaluacion) => (
+            {visibles.map((evaluacion) => (
               <li key={evaluacion.id}>
                 <div>
                   <strong>{formatFecha(evaluacion.fecha)}</strong>
@@ -317,6 +280,7 @@ export default function AntropometriaAtletaView() {
             ))}
           </ul>
         </div>
+        {paginacion}
       </section>
     </div>
   );

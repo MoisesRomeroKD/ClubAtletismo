@@ -148,41 +148,6 @@
   font-size: 0.8rem;
 }
 
-/* Puntaje por eje */
-.antro-atl-ejes {
-  display: grid;
-  gap: 0.7rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.antro-atl-eje-cabecera {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
-  font-size: 0.88rem;
-}
-
-.antro-atl-eje-cabecera small {
-  color: var(--text-muted);
-}
-
-.antro-atl-barra {
-  height: 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--bg-card);
-}
-
-.antro-atl-barra span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--func-primary);
-}
-
 /* Historial */
 .antro-atl-tabla {
   width: 100%;
@@ -233,4 +198,38 @@
   .antro-atl-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Paginación del historial (14 por página), arriba y abajo de la tabla */
+.antro-atl-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.antro-atl-paginacion > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.antro-atl-paginacion button {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border-main);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.antro-atl-paginacion button:disabled {
+  cursor: default;
+  opacity: 0.45;
 }

@@ -582,11 +582,7 @@ export default function RoutineManager() {
       <header className="routine-manager-header">
         <div>
           <h2>Rutinas asignadas</h2>
-          <p>Tus planes y los de colegas de tu subárea, con a quién llegan y su cronograma.</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setRecarga((n) => n + 1)} disabled={cargando}>
-          Actualizar
-        </button>
       </header>
 
       <div className="routine-manager-list">

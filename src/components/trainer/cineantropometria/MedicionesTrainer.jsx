@@ -510,6 +510,7 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
 
       {error && <p className="antro-adm-error" role="alert">{error}</p>}
 
+      <Paginacion page={lista.page} total={lista.total} onChange={lista.setPage} />
       {lista.error ? (
         <p className="antro-adm-vacio antro-adm-error" role="alert">{lista.error}</p>
       ) : lista.cargando ? (
@@ -815,7 +816,7 @@ function DatosRegistrados({ subareas }) {
   const exportar = async (formato) => {
     const filas = await CineantropometriaService.getDatos(params);
     const secciones = [{
-      title: 'Antropometría',
+      title: 'Cineantropometría',
       columns: [
         { key: 'fecha', label: 'Fecha', exportValue: (fila) => formatFecha(fila.fecha) },
         { key: 'nombre', label: 'Nombre' },
@@ -829,8 +830,8 @@ function DatosRegistrados({ subareas }) {
       ],
       rows: Array.isArray(filas) ? filas : [],
     }];
-    if (formato === 'excel') exportToExcel('antropometria', secciones);
-    else exportToPdf('antropometria', 'Datos de antropometría', secciones);
+    if (formato === 'excel') exportToExcel('cineantropometria', secciones);
+    else exportToPdf('cineantropometria', 'Datos de cineantropometría', secciones);
   };
 
   if (atletaId) return <HistorialAtleta atletaId={atletaId} onVolver={() => setAtletaId(null)} />;
@@ -960,8 +961,7 @@ const SECCIONES = {
     titulo: 'Mediciones cineantropométricas',
   },
   datos: {
-    titulo: 'Análisis',
-    descripcion: 'Tus atletas, cada uno una vez, con su última medición. Abre su historial para ver cómo se desarrolla.',
+    titulo: 'Análisis de cineantropometría',
   },
 };
 
@@ -987,7 +987,6 @@ export default function MedicionesTrainer({ seccion = 'programar' }) {
     <div className="antro-adm">
       <header className="antro-adm-header">
         <h2>{actual.titulo}</h2>
-        {actual.descripcion && <p>{actual.descripcion}</p>}
       </header>
       {subareas.error && <p className="antro-adm-error" role="alert">{subareas.error}</p>}
       {seccion === 'datos' ? (

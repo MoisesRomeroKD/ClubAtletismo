@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, PieChart, Pie, Cell, Legend
+  PieChart, Pie, Cell, Legend
 } from 'recharts';
 import { Users, Activity, Calendar as CalendarIcon, ChevronRight, ChevronLeft, Search, Filter, Map, Layers, Target, CheckCircle2, XCircle, AlertCircle, ChevronDown, Clock, ArrowLeft, Pencil, ArrowUpRight, ArrowDownRight, TrendingUp, Fingerprint, RefreshCcw, Database, SlidersHorizontal, X } from 'lucide-react';
 import '../../../styles/components/trainer/AsistenciasTrainerView.css';
@@ -141,27 +141,6 @@ const getTrend = (sessions, period) => {
     value: Number(change.toFixed(1)),
     isPositive: change >= 0,
   };
-};
-
-const getEvolutionData = (sessions, period) => {
-  const { days, currentStart, currentEnd } = getPeriodBounds(period);
-  const bucketDuration = (days * 24 * 60 * 60 * 1000) / 4;
-
-  return Array.from({ length: 4 }, (_, index) => {
-    const bucketStart = new Date(currentStart.getTime() + bucketDuration * index);
-    const bucketEnd = index === 3
-      ? currentEnd
-      : new Date(currentStart.getTime() + bucketDuration * (index + 1));
-    const bucketSessions = sessions.filter((session) => {
-      const date = new Date(session.date);
-      return date >= bucketStart && date < bucketEnd;
-    });
-
-    return {
-      name: bucketStart.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }),
-      asistencia: Number(getAttendanceRate(bucketSessions).toFixed(1)),
-    };
-  });
 };
 
 const Card = ({ children, className = "" }) => (
@@ -568,8 +547,42 @@ const DashboardView = ({
     })).sort((a,b) => b.asistencia - a.asistencia);
   }, [sessions]);
 
-  const evolutionData = useMemo(() => getEvolutionData(allSessions, period), [allSessions, period]);
   const attendanceTrend = useMemo(() => getTrend(allSessions, period), [allSessions, period]);
+
+  // Con una sola subárea no hay nada que comparar entre subáreas: se compara la asistencia en el tiempo,
+  // dentro del período elegido. La escala cambia con el período para que siempre haya varias barras:
+  // Esta semana → por día · Este mes → por semana · 3 meses, 6 meses y Este año → por mes.
+  const unaSubarea = subareasData.length <= 1;
+  const escala = period === 'semana' ? 'dia' : period === 'mes' ? 'semana' : 'mes';
+  const tituloEscala = { dia: 'Asistencia por día', semana: 'Asistencia por semana', mes: 'Asistencia por mes' }[escala];
+  const mesesData = useMemo(() => {
+    const grupos = {};
+    sessions.forEach((sesion) => {
+      const fecha = String(sesion.date).slice(0, 10);
+      let clave;
+      let etiqueta;
+      if (escala === 'dia') {
+        clave = fecha;
+        etiqueta = new Date(`${fecha}T12:00:00`).toLocaleDateString('es-VE', { weekday: 'short', day: '2-digit' });
+      } else if (escala === 'semana') {
+        const semana = Math.floor((Number(fecha.slice(8, 10)) - 1) / 7) + 1;
+        clave = `${fecha.slice(0, 7)}-${semana}`;
+        etiqueta = `Semana ${semana}`;
+      } else {
+        clave = fecha.slice(0, 7);
+        etiqueta = new Date(`${clave}-15T12:00:00`).toLocaleDateString('es-VE', { month: 'short', year: '2-digit' });
+      }
+      grupos[clave] = grupos[clave] || { name: etiqueta, total: 0, att: 0 };
+      grupos[clave].total += 1;
+      if (sesion.status === STATUS.ATTENDANCE) grupos[clave].att += 1;
+    });
+    return Object.keys(grupos).sort().map((clave) => ({
+      name: grupos[clave].name,
+      asistencia: Number(((grupos[clave].att / grupos[clave].total) * 100).toFixed(1)),
+    }));
+  }, [sessions, escala]);
+  // Mismos cortes que los reportes: verde 85% o más, amarillo 71 a 84%, rojo 70% o menos.
+  const colorMes = (porcentaje) => (porcentaje >= 85 ? 'var(--state-success)' : porcentaje > 70 ? 'var(--state-warning)' : 'var(--state-danger)');
 
   const athleteStats = useMemo(() => {
     const statsMap = {};
@@ -610,8 +623,9 @@ const DashboardView = ({
         <KPICard title="Justificadas" value={kpis.justificada} subtext="No cuentan como asistencia" icon={AlertCircle} colorClass="kpi-bg-sky" />
       </div>
 
-      {/* Gráficos */}
-      <div className={`charts-grid ${showAreaChart ? 'grid-cols-3-lg' : 'grid-cols-2-lg'}`}>
+      {/* Gráficos a la izquierda y directorio de atletas a la derecha (en pantallas chicas, uno debajo del otro) */}
+      <div className="asis-ent-cuerpo">
+      <div className="charts-grid">
         {showAreaChart && (
           <Card className="card-padding">
             <h3 className="chart-card-title">Comparativa por Área</h3>
@@ -629,7 +643,26 @@ const DashboardView = ({
           </Card>
         )}
 
-        <Card className="card-padding">
+        {unaSubarea ? (
+          <Card className="card-padding">
+            <h3 className="chart-card-title">{tituloEscala}{subareasData[0] ? ` · ${subareasData[0].name}` : ''}</h3>
+            <div className="chart-box-height">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={mesesData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--clr-gris-light)" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: 'var(--text-muted)', fontSize: 12}} />
+                  <YAxis domain={[0, 100]} ticks={[0, 50, 100]} unit="%" axisLine={false} tickLine={false} tick={{fill: 'var(--text-muted)', fontSize: 12}} width={44} />
+                  <Tooltip cursor={{fill: 'var(--bg-surface)'}} contentStyle={{borderRadius: '8px'}} formatter={(value) => [`${value}%`, 'Asistencia']}/>
+                  <Bar dataKey="asistencia" radius={[4, 4, 0, 0]} maxBarSize={48}>
+                    {mesesData.map((mes) => <Cell key={mes.name} fill={colorMes(mes.asistencia)} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <small className="chart-card-nota">Verde: 85% o más · Amarillo: 71 a 84% · Rojo: 70% o menos.</small>
+          </Card>
+        ) : (
+          <Card className="card-padding">
           <h3 className="chart-card-title">Top Subáreas (Asistencia)</h3>
           <div className="chart-box-height">
             <ResponsiveContainer width="100%" height="100%">
@@ -642,22 +675,9 @@ const DashboardView = ({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </Card>
+          </Card>
+        )}
 
-        <Card className={`card-padding ${!showAreaChart ? '' : 'hide-desktop-only'}`}>
-           <h3 className="chart-card-title">Evolución (Últimas 4 Semanas)</h3>
-           <div className="chart-box-height">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={evolutionData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--clr-gris-light)"/>
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: 'var(--text-muted)', fontSize: 12}} />
-                <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{fill: 'var(--text-muted)', fontSize: 12}} width={30} />
-                <Tooltip contentStyle={{borderRadius: '8px'}} formatter={(value) => [`${value}%`, 'Asistencia']}/>
-                <Line type="monotone" dataKey="asistencia" stroke="var(--func-primary)" strokeWidth={3} dot={{r: 4, fill: 'var(--func-primary)', strokeWidth: 2, stroke: 'var(--clr-blanco-pura)'}} activeDot={{r: 6}} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
       </div>
 
       {/* Tabla de Atletas — usa el patrón GLOBAL .responsive-list de App.css */}
@@ -679,6 +699,7 @@ const DashboardView = ({
                   <th className="text-center">Sesiones</th>
                   <th className="text-center">Asist. / Inasist.</th>
                   <th className="text-right">% Asist.</th>
+                  <th className="text-right">Detalle</th>
                 </tr>
               </thead>
               <tbody>
@@ -700,9 +721,14 @@ const DashboardView = ({
                         {at.attPct.toFixed(1)}%
                       </span>
                     </td>
+                    <td className="text-right">
+                      <button type="button" className="btn-detalle-asistencia" onClick={(event) => { event.stopPropagation(); onSelectAthlete(at.id); }}>
+                        Ver detalle
+                      </button>
+                    </td>
                   </tr>
                 )) : (
-                  <tr><td colSpan="6" className="no-data-cell">No hay atletas registrados en este contexto temporal.</td></tr>
+                  <tr><td colSpan="7" className="no-data-cell">No hay atletas registrados en este contexto temporal.</td></tr>
                 )}
               </tbody>
             </table>
@@ -738,6 +764,9 @@ const DashboardView = ({
                      <div className="mobile-stat-val text-rose">{at.abs}</div>
                    </div>
                 </div>
+                <button type="button" className="btn-detalle-asistencia btn-detalle-asistencia--ancho" onClick={(event) => { event.stopPropagation(); onSelectAthlete(at.id); }}>
+                  Ver asistencia detallada
+                </button>
               </div>
             )) : (
               <div className="no-data-cell">No hay atletas registrados.</div>
@@ -745,6 +774,7 @@ const DashboardView = ({
           </div>
         </div>
       </Card>
+      </div>
     </div>
   );
 };
@@ -811,7 +841,7 @@ export default function AsistenciasTrainerView() {
   const [selectedAthlete, setSelectedAthlete] = useState(null);
 
   const [navContext, setNavContext] = useState({ type: 'global', value: null });
-  const [selectedPeriod, setSelectedPeriod] = useState('6meses');
+  const [selectedPeriod, setSelectedPeriod] = useState('semana');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchState, setSearchState] = useState('idle');
@@ -958,7 +988,6 @@ export default function AsistenciasTrainerView() {
                   value={selectedPeriod}
                   onChange={(e) => setSelectedPeriod(e.target.value)}
                 >
-                  <option value="hoy">Hoy</option>
                   <option value="semana">Esta semana</option>
                   <option value="mes">Este mes</option>
                   <option value="3meses">Últimos 3 meses</option>

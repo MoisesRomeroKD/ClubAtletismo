@@ -1,0 +1,1 @@
+var e=`De 12 a 16 caracteres, no solo números`;function t(e){return e.length<12?`La contraseña debe tener al menos 12 caracteres.`:e.length>16?`La contraseña no puede tener más de 16 caracteres.`:``}export{t as n,e as t};

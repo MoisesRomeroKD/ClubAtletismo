@@ -4,11 +4,11 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--spacing-gutter);
   width: 100%;
-  max-width: 1440px;
+  max-width: 1600px; /* ocupa el ancho de la pantalla; el margen lo pone .dashboard-page */
   min-width: 0;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 0 var(--spacing-margin) var(--spacing-margin-desktop);
+  padding: 0 0 var(--spacing-margin-desktop);
   overflow-x: hidden;
   color: var(--text-main);
   animation: home-atl-entrada 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -502,11 +502,11 @@
   .home-atl-card { padding: 1rem; }
   .home-atl-banner { padding: 1.25rem 1.5rem; }
   .home-atl-banner-texto h1 { font-size: 1.4rem; }
-  .home-atl-metrica { grid-column: span 6; }
+  .home-atl-metrica { grid-column: span 3; } /* las 4 tarjetas en una fila */
   .home-atl-sueno { grid-column: span 7; }
   .home-atl-asistencia { grid-column: span 5; }
-  .home-atl-tests,
-  .home-atl-plan { grid-column: 1 / -1; }
+  .home-atl-tests { grid-column: span 5; }
+  .home-atl-plan { grid-column: span 7; }
   .home-atl-metrica-valor { font-size: 1.9rem; }
 }
 

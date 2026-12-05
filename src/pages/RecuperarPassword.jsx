@@ -6,6 +6,7 @@ import PasswordToggleButton from '../components/auth/PasswordToggleButton';
 import '../styles/pages/Register.css';
 import { Requerido, LeyendaRequeridos } from '../components/layout/CamposRequeridos';
 import { Info } from 'lucide-react';
+import { AYUDA_CLAVE, CLAVE_MAX, errorLongitudClave } from '../utils/contrasena';
 
 /*
  * OLVIDÉ MI CONTRASEÑA (desde el login)
@@ -169,8 +170,9 @@ export default function RecuperarPassword() {
       avisar('⚠️ Las contraseñas no coinciden.');
       return;
     }
-    if (password.length < 8) {
-      avisar('⚠️ La contraseña debe tener al menos 8 caracteres.');
+    const errorLongitud = errorLongitudClave(password);
+    if (errorLongitud) {
+      avisar(`⚠️ ${errorLongitud}`);
       return;
     }
     if (/^\d+$/.test(password)) {
@@ -330,7 +332,8 @@ export default function RecuperarPassword() {
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       className="auth-input-line password-input-with-toggle"
-                      placeholder="Mínimo 8 caracteres, no solo números"
+                      placeholder={AYUDA_CLAVE}
+                      maxLength={CLAVE_MAX}
                       autoComplete="new-password"
                       disabled={isLoading}
                     />
@@ -347,6 +350,7 @@ export default function RecuperarPassword() {
                       onChange={(event) => setConfirmPassword(event.target.value)}
                       className="auth-input-line password-input-with-toggle"
                       placeholder="Repita la contraseña"
+                      maxLength={CLAVE_MAX}
                       autoComplete="new-password"
                       disabled={isLoading}
                     />

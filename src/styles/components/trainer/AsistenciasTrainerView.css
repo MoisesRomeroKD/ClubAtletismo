@@ -593,7 +593,7 @@
 }
 
 .box-slate { background-color: var(--bg-main); }
-.box-emerald { background-color: var(--emerald-bg); border-color: var(--clr-verde-300); }
+.box-emerald { background-color: var(--bg-main); border-color: var(--state-success); } /* fondo oscuro: el texto verde se lee en modo oscuro */
 .box-rose { background-color: var(--rose-bg); border-color: var(--border-main); }
 
 .mobile-stat-label { font-size: 12px; margin-bottom: 2px; color: var(--text-muted); }
@@ -1093,4 +1093,53 @@
   .select-icons {
     display: none;
   }
+}
+
+/* Gráficos a la izquierda y el directorio de atletas a la derecha */
+.asis-ent-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.asis-ent-cuerpo > * {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .asis-ent-cuerpo {
+    grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+  }
+}
+
+.chart-card-nota {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+/* Botón para abrir la asistencia detallada de un atleta (tabla y tarjetas del directorio) */
+.btn-detalle-asistencia {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--func-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--func-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-detalle-asistencia:hover {
+  background: var(--func-primary);
+  color: var(--clr-blanco-pura);
+}
+
+.btn-detalle-asistencia--ancho {
+  width: 100%;
+  margin-top: 10px;
 }

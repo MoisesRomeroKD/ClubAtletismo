@@ -161,7 +161,6 @@ export default function CategoriasDeportivasAdmin() {
         <div className="sport-category-heading">
           <span className="sport-category-eyebrow">CONFIGURACIÓN DEPORTIVA</span>
           <h1>Categorías de atletas</h1>
-          <p>La clasificación se determina por el año de nacimiento dentro del rango configurado.</p>
         </div>
         {canManage && (
           <button className="sport-category-primary" type="button" onClick={openCreateForm}>

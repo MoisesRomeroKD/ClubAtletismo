@@ -3,6 +3,7 @@ import { ShieldCheck, Lock, X, CheckCircle2 } from 'lucide-react';
 
 import '../../../styles/components/trainer/PerfilTrainer.css';
 import PasswordToggleButton from '../../auth/PasswordToggleButton';
+import { AYUDA_CLAVE, CLAVE_MAX, errorLongitudClave } from '../../../utils/contrasena';
 import UserService from '../../../api/services/Userservice';
 import podApi from '../../../api/podApi';
 import { Requerido, LeyendaRequeridos } from '../../layout/CamposRequeridos';
@@ -101,6 +102,11 @@ const PerfilTrainer = () => {
   };
 
   const handleValidarOTP = async () => {
+    const errorLongitud = errorLongitudClave(newPassword);
+    if (errorLongitud) {
+      setPasswordError(errorLongitud);
+      return;
+    }
     try {
       setPasswordLoading(true);
       setPasswordError('');
@@ -400,7 +406,8 @@ const PerfilTrainer = () => {
                         type={showNewPassword ? 'text' : 'password'}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="Mínimo 12 caracteres"
+                        placeholder={AYUDA_CLAVE}
+                        maxLength={CLAVE_MAX}
                         className="mi-perfil-input password-input-with-toggle"
                       />
                       <PasswordToggleButton
@@ -418,6 +425,7 @@ const PerfilTrainer = () => {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Repite tu contraseña"
+                        maxLength={CLAVE_MAX}
                         className="mi-perfil-input password-input-with-toggle"
                       />
                       <PasswordToggleButton

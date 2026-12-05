@@ -506,6 +506,7 @@ function ProgramarMedicion({ subareas, puedeEditar, puedeRegistrar }) {
 
       {error && <p className="antro-adm-error" role="alert">{error}</p>}
 
+      <Paginacion page={lista.page} total={lista.total} onChange={lista.setPage} />
       {lista.error ? (
         <p className="antro-adm-vacio antro-adm-error" role="alert">{lista.error}</p>
       ) : lista.cargando ? (
@@ -928,7 +929,7 @@ function DatosRegistrados({ subareas }) {
 // datos de los atletas en cualquier subárea (5.2, 5.5, CU-24 y CU-25); sin él, solo consulta.
 const SECCIONES = {
   programar: { titulo: 'Mediciones cineantropométricas' },
-  datos: { titulo: 'Análisis' },
+  datos: { titulo: 'Análisis de cineantropometría' },
 };
 
 export default function AntropometriaAdmin({ seccion = 'programar' }) {

@@ -6,6 +6,19 @@ import { notificar } from '../../utils/notificar';
 import { Requerido, LeyendaRequeridos } from '../layout/CamposRequeridos';
 import { confirmar } from '../../utils/confirmar';
 
+const POR_PAGINA = 25;
+
+function Paginacion({ pagina, paginas, onChange }) {
+  if (paginas <= 1) return null;
+  return (
+    <div className="exercises-paginacion">
+      <button type="button" onClick={() => onChange(pagina - 1)} disabled={pagina <= 1}>← Anterior</button>
+      <span>Página {pagina} de {paginas}</span>
+      <button type="button" onClick={() => onChange(pagina + 1)} disabled={pagina >= paginas}>Siguiente →</button>
+    </div>
+  );
+}
+
 export default function ExercisesAdmin() {
   const [exercises, setExercises] = useState([]);
   const [filteredExercises, setFilteredExercises] = useState([]);
@@ -17,6 +30,7 @@ export default function ExercisesAdmin() {
   const [formData, setFormData] = useState({ nombre: '', descripcion: '' });
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [pagina, setPagina] = useState(1);
 
   // Cargar ejercicios
   useEffect(() => {
@@ -54,7 +68,12 @@ export default function ExercisesAdmin() {
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
+    setPagina(1);
   };
+
+  const paginas = Math.max(1, Math.ceil(filteredExercises.length / POR_PAGINA));
+  const paginaActual = Math.min(pagina, paginas);
+  const ejerciciosPagina = filteredExercises.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
 
   const handleCreate = () => {
     setEditingExercise(null);
@@ -123,7 +142,6 @@ export default function ExercisesAdmin() {
         <header className="exercises-header">
           <div className="exercises-header-title">
             <h1>Catálogo de Ejercicios</h1>
-            <p>Gestión de ejercicios personalizados del sistema</p>
           </div>
           <div className="exercises-toolbar">
             <div className="exercises-search-wrapper">
@@ -161,6 +179,8 @@ export default function ExercisesAdmin() {
           </div>
         ) : (
           /* Table */
+          <>
+          <Paginacion pagina={paginaActual} paginas={paginas} onChange={setPagina} />
           <div className="exercises-table-wrapper">
             {filteredExercises.length === 0 ? (
               <div className="exercises-empty">
@@ -186,7 +206,7 @@ export default function ExercisesAdmin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredExercises.map((exercise) => (
+                  {ejerciciosPagina.map((exercise) => (
                     <tr key={exercise.id}>
                       <td className="exercises-table-name">{exercise.nombre}</td>
                       <td className="exercises-table-description">
@@ -218,6 +238,8 @@ export default function ExercisesAdmin() {
               </table>
             )}
           </div>
+          <Paginacion pagina={paginaActual} paginas={paginas} onChange={setPagina} />
+          </>
         )}
       </div>
 

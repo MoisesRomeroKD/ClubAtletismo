@@ -108,10 +108,23 @@ body.dark-mode .sleep-general-view {
   margin: 0;
 }
 
-/* ---------- GRID DE KPIs ---------- */
+/* ---------- CABECERA: título y período en una fila ---------- */
+.sl-general-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sl-general-cabecera .sl-module-heading {
+  margin: 0;
+}
+
+/* ---------- GRID DE KPIs: las 4 en una fila ---------- */
 .sl-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--spacing-gutter);
   min-width: 0;
 }
@@ -177,6 +190,12 @@ body.dark-mode .sleep-general-view {
 @media (max-width: 1023px) {
   .sl-charts-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .sl-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

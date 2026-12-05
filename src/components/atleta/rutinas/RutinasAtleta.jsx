@@ -387,7 +387,6 @@ export default function RutinasAtleta() {
       <header className="routine-manager-header">
         <div>
           <h2>Mis rutinas</h2>
-          <p>Tus planes de entrenamiento: el personalizado y los de tus subáreas.</p>
         </div>
       </header>
 

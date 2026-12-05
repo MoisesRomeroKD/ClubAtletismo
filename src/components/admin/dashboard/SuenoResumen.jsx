@@ -31,7 +31,6 @@ export default function SuenoResumen() {
       <header className="sueno-resumen-header">
         <div>
           <h2>Calidad del sueño hoy</h2>
-          <p>Registro diario de todo el club: cada atleta debe cargar cómo durmió.</p>
         </div>
         <div className="sueno-resumen-links">
           <button type="button" onClick={() => navigate('/admin/sueno/pendientes')}>Ver pendientes</button>

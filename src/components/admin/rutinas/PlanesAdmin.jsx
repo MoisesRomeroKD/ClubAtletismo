@@ -621,7 +621,6 @@ export default function PlanesAdmin() {
       <header className="routine-manager-header">
         <div>
           <h2>Planes de entrenamiento</h2>
-          <p>Los planes de todos los entrenadores, con a quién llegan y su cronograma.</p>
         </div>
         {puedeCrear && (
           <button type="button" className="btn btn-primary" onClick={() => setArmando('nuevo')}>

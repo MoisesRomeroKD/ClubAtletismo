@@ -7,6 +7,7 @@ import PasswordToggleButton from '../components/auth/PasswordToggleButton';
 import CargaCircular from '../components/layout/CargaCircular';
 import '../styles/pages/Register.css';
 import { Requerido, LeyendaRequeridos } from '../components/layout/CamposRequeridos';
+import { AYUDA_CLAVE, CLAVE_MAX, errorLongitudClave } from '../utils/contrasena';
 
 // ==========================================================================
 // VARIANTES PARA EL EFECTO DOBLE PUERTA
@@ -347,8 +348,9 @@ export default function Register({ setRole }) {
       return;
     }
 
-    if (registerData.password.length < 8) {
-      triggerNotification("⚠️ La contraseña debe tener al menos 8 caracteres.");
+    const errorLongitud = errorLongitudClave(registerData.password);
+    if (errorLongitud) {
+      triggerNotification(`⚠️ ${errorLongitud}`);
       return;
     }
     if (/^\d+$/.test(registerData.password)) {
@@ -695,7 +697,8 @@ export default function Register({ setRole }) {
                       value={registerData.password}
                       onChange={handleRegisterChange}
                       className="auth-input-line password-input-with-toggle"
-                      placeholder="Mínimo 8 caracteres, no solo números"
+                      placeholder={AYUDA_CLAVE}
+                      maxLength={CLAVE_MAX}
                       autoComplete="new-password"
                       disabled={isLoading}
                     />
@@ -722,6 +725,7 @@ export default function Register({ setRole }) {
                       type={showConfirmPassword ? 'text' : 'password'}
                       name="confirmPassword"
                       required
+                      maxLength={CLAVE_MAX}
                       value={registerData.confirmPassword}
                       onChange={handleRegisterChange}
                       className="auth-input-line password-input-with-toggle"

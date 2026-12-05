@@ -316,9 +316,6 @@ export default function RegistroAsistencia({ soloMisSubareas = false }) {
               Limpiar
             </button>
           </div>
-          <p className="registro-asistencia__category-note">
-            El filtro de categoría está pendiente de definir en el modelo del proyecto.
-          </p>
         </form>
   );
 

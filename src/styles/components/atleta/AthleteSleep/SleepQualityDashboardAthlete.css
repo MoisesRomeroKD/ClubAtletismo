@@ -320,31 +320,55 @@
   font-size: 0.8rem;
 }
 
-/* KPI compacto del historial: solo tan ancho como su contenido (no ocupa toda la fila). */
-.sleep-dashboard-wrapper .historial-sueno__kpi {
-  flex-direction: row;
+/* "Mi análisis de sueño": 4 indicadores en fila y, debajo, tendencia e historial lado a lado. */
+.sleep-dashboard-wrapper .main-content.historial-sueno {
+  max-width: none;
+  margin-left: 0; /* sin el hueco del menú propio del registro de sueño: el menú es el de la app */
+  padding: 0;
+}
+
+/* Bloque de arriba con el diseño de "Calidad del sueño hoy" del dashboard (SuenoResumen.css). */
+.sleep-dashboard-wrapper .historial-sueno__resumen {
+  margin: 0 0 1rem;
+}
+
+.sleep-dashboard-wrapper .historial-sueno__resumen .sueno-resumen-header {
   align-items: center;
-  justify-content: space-between;
-  justify-self: start;
-  gap: 24px;
-  width: fit-content;
-  max-width: 100%;
-  padding: 14px 20px;
 }
 
-.sleep-dashboard-wrapper .historial-sueno__kpi .stat-label,
-.sleep-dashboard-wrapper .historial-sueno__kpi .stat-context {
+.sleep-dashboard-wrapper .historial-sueno__resumen .sueno-resumen-metricas {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* La tendencia y el historial usan la misma tarjeta, sin el margen vertical del dashboard */
+.sleep-dashboard-wrapper .historial-sueno__tendencia,
+.sleep-dashboard-wrapper .historial-sueno__registros {
   margin: 0;
+  align-content: start;
 }
 
-.sleep-dashboard-wrapper .historial-sueno__kpi .stat-value {
-  margin: 0;
-  font-size: 2rem;
-  line-height: 1;
-  white-space: nowrap;
+.sleep-dashboard-wrapper .historial-sueno__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 1rem;
 }
 
-/* Título de la pantalla "Mi análisis de sueño" */
+.sleep-dashboard-wrapper .historial-sueno__tendencia,
+.sleep-dashboard-wrapper .historial-sueno__registros {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .sleep-dashboard-wrapper .historial-sueno__resumen .sueno-resumen-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sleep-dashboard-wrapper .historial-sueno__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .sleep-dashboard-wrapper .historial-sueno__pagina-titulo {
   margin: 0 0 1rem;
   color: var(--text-main);

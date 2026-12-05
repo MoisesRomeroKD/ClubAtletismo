@@ -988,6 +988,11 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
   const [editandoId, setEditandoId] = useState(null);
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [guardando, setGuardando] = useState(false);
+  const [paginaCatalogo, setPaginaCatalogo] = useState(1);
+  // Catálogo paginado de 15 (arriba y abajo)
+  const paginasCatalogo = Math.max(1, Math.ceil(pruebas.length / PAGE_SIZE));
+  const paginaCatalogoActual = Math.min(paginaCatalogo, paginasCatalogo);
+  const pruebasPagina = pruebas.slice((paginaCatalogoActual - 1) * PAGE_SIZE, paginaCatalogoActual * PAGE_SIZE);
 
   const enviar = async (event) => {
     event.preventDefault();
@@ -1103,6 +1108,8 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
       {!pruebas.length ? (
         <p className="tests-ent-vacio">Todavía no hay pruebas en el catálogo.</p>
       ) : (
+        <>
+        <Paginacion page={paginaCatalogoActual} total={pruebas.length} onChange={setPaginaCatalogo} />
         <div className="responsive-list">
           <div className="responsive-list__table tests-ent-tabla-wrap">
             <table className="tests-ent-tabla">
@@ -1110,7 +1117,7 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
                 <tr><th>Prueba</th><th>Área</th><th>Unidad</th><th>Criterio</th><th>Resultado</th><th>Estado</th><th>Acciones</th></tr>
               </thead>
               <tbody>
-                {pruebas.map((prueba) => (
+                {pruebasPagina.map((prueba) => (
                   <tr key={prueba.id}>
                     <td>
                       <div className="tests-ent-fuerte">{prueba.nombre}</div>
@@ -1129,7 +1136,7 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
           </div>
           <div className="responsive-list__cards">
             <div className="tests-ent-cards">
-              {pruebas.map((prueba) => (
+              {pruebasPagina.map((prueba) => (
                 <article className="tests-ent-card" key={prueba.id}>
                   <div className="tests-ent-card-head">
                     <h4>{prueba.nombre}</h4>
@@ -1148,6 +1155,8 @@ function CatalogoPruebas({ pruebas, subareas, onCambio }) {
             </div>
           </div>
         </div>
+        <Paginacion page={paginaCatalogoActual} total={pruebas.length} onChange={setPaginaCatalogo} />
+        </>
       )}
     </>
   );

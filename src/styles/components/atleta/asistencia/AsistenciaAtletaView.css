@@ -10,13 +10,6 @@
   color: var(--text-main);
 }
 
-.asis-atleta__titulo {
-  margin: 0;
-  color: var(--text-main);
-  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
-  font-weight: 700;
-}
-
 .asis-atleta__vacio {
   padding: 1.5rem 1rem;
   border: 1px dashed var(--border-main);
@@ -30,52 +23,7 @@
 }
 
 /* Resumen */
-.asis-atleta__kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.asis-atleta__kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--border-main);
-  border-left: 4px solid var(--func-primary);
-  border-radius: 10px;
-  background: var(--bg-card);
-}
-
-.asis-atleta__kpi--presente { border-left-color: var(--state-success); }
-.asis-atleta__kpi--ausente { border-left-color: var(--state-danger); }
-.asis-atleta__kpi--justificado { border-left-color: var(--state-warning); }
-
-.asis-atleta__kpi-label {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.asis-atleta__kpi-valor {
-  color: var(--text-main);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.asis-atleta__kpi-nota {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
-
-/* Historial */
 .asis-atleta__historial {
-  display: flex;
-  flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
 }
@@ -85,13 +33,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
-}
-
-.asis-atleta__toolbar h3 {
-  margin: 0 auto 0 0;
-  color: var(--text-main);
-  font-size: 1.1rem;
-  font-weight: 600;
 }
 
 .asis-atleta__toolbar select {
@@ -181,20 +122,9 @@
 .asis-atleta__estado--justificado { color: var(--state-warning); }
 .asis-atleta__estado--otro { color: var(--text-muted); }
 
-@media (max-width: 768px) {
-  .asis-atleta__kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Asistencia por mes */
+/* Asistencia por mes (la tarjeta la pone .sueno-resumen) */
 .asis-atleta__mensual {
-  display: grid;
   gap: 0.5rem;
-  padding: 1rem;
-  border: 1px solid var(--border-main);
-  border-radius: 10px;
-  background: var(--bg-surface);
 }
 
 .asis-atleta__mensual h3 {
@@ -266,5 +196,77 @@
   .asis-atleta__paginacion-botones {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* Mismo diseño que "Mi análisis de sueño": tarjetas .sueno-resumen (SuenoResumen.css). */
+.asis-atleta .sueno-resumen {
+  margin: 0;
+}
+
+.asis-atleta__resumen .sueno-resumen-header {
+  align-items: center;
+}
+
+.asis-atleta__resumen .sueno-resumen-metricas {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Filtros (período, subárea y estado) en la cabecera del resumen, alineados a la derecha */
+.asis-atleta__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.asis-atleta__filtros select {
+  min-width: 190px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-main);
+  border-radius: 8px;
+  background: var(--bg-input, var(--bg-card));
+  color: var(--text-main);
+  font: inherit;
+}
+
+.asis-atleta__valor--ausente {
+  color: var(--state-danger);
+}
+
+/* Como "Mi análisis de sueño": gráfica a la izquierda e historial angosto a la derecha */
+.asis-atleta__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.asis-atleta__cuerpo > * {
+  min-width: 0;
+}
+
+/* Sin gráfica (no hay meses), el historial ocupa toda la fila */
+.asis-atleta__cuerpo > .asis-atleta__historial:only-child {
+  grid-column: 1 / -1;
+}
+
+/* Títulos de las tarjetas, iguales a los de sueño */
+.asis-atleta__seccion {
+  margin: 0 auto 0 0;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .asis-atleta__resumen .sueno-resumen-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .asis-atleta__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

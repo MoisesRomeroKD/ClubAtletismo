@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import podApi from '../../../api/podApi';
+import '../../../styles/components/admin/dashboard/SuenoResumen.css';
 import "../../../styles/components/atleta/asistencia/AsistenciaAtletaView.css";
 
 /*
@@ -56,13 +57,14 @@ function TooltipMes({ active, payload }) {
 }
 
 // Filtro por tiempo: días hacia atrás desde hoy (hora de Caracas). null = todo.
+// De menor a mayor: el análisis abre en la última semana (igual que el de sueño).
 const PERIODOS = [
-    ['todo', 'Todo el historial', null],
     ['7', 'Últimos 7 días', 7],
     ['30', 'Últimos 30 días', 30],
     ['90', 'Últimos 3 meses', 90],
     ['180', 'Últimos 6 meses', 180],
     ['365', 'Último año', 365],
+    ['todo', 'Todo el historial', null],
 ];
 const POR_PAGINA = 15;
 
@@ -97,7 +99,7 @@ export default function AsistenciaAtletaView() {
     const [attendances, setAttendances] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
-    const [filtros, setFiltros] = useState({ subarea: '', estado: '', periodo: 'todo' });
+    const [filtros, setFiltros] = useState({ subarea: '', estado: '', periodo: PERIODOS[0][0] });
     const [pagina, setPagina] = useState(1);
     const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
 
@@ -154,6 +156,7 @@ export default function AsistenciaAtletaView() {
     const porcentaje = filtradas.length ? Math.round(((conteo.Presente || 0) / filtradas.length) * 100) : null;
     const meses = porMes(filtradas);
 
+    // Período, subárea y estado van juntos arriba, en la tarjeta del resumen (todo el análisis los sigue).
     const controlesFiltro = (
         <>
             <select value={filtros.periodo} onChange={(event) => cambiarFiltro('periodo', event.target.value)} aria-label="Filtrar por período">
@@ -172,7 +175,6 @@ export default function AsistenciaAtletaView() {
 
     return (
         <div className="asis-atleta">
-            <h2 className="asis-atleta__titulo">Mi análisis de asistencia</h2>
 
             {isLoading && <p className="asis-atleta__vacio" role="status">Cargando tus asistencias...</p>}
             {error && <p className="asis-atleta__vacio asis-atleta__error" role="alert">{error}</p>}
@@ -182,29 +184,79 @@ export default function AsistenciaAtletaView() {
 
             {!isLoading && !error && attendances.length > 0 && (
                 <>
-                    <div className="asis-atleta__kpis">
-                        <div className="asis-atleta__kpi">
-                            <span className="asis-atleta__kpi-label">Asistencia</span>
-                            <span className="asis-atleta__kpi-valor">{porcentaje === null ? '—' : `${porcentaje}%`}</span>
-                            <span className="asis-atleta__kpi-nota">{filtradas.length} registro{filtradas.length !== 1 ? 's' : ''}</span>
-                        </div>
-                        <div className="asis-atleta__kpi asis-atleta__kpi--presente">
-                            <span className="asis-atleta__kpi-label">Presentes</span>
-                            <span className="asis-atleta__kpi-valor">{conteo.Presente || 0}</span>
-                        </div>
-                        <div className="asis-atleta__kpi asis-atleta__kpi--ausente">
-                            <span className="asis-atleta__kpi-label">Ausentes</span>
-                            <span className="asis-atleta__kpi-valor">{conteo.Ausente || 0}</span>
-                        </div>
-                        <div className="asis-atleta__kpi asis-atleta__kpi--justificado">
-                            <span className="asis-atleta__kpi-label">Justificados</span>
-                            <span className="asis-atleta__kpi-valor">{conteo.Justificado || 0}</span>
-                        </div>
-                    </div>
+                    <section className="sueno-resumen asis-atleta__resumen">
+                        <header className="sueno-resumen-header">
+                            <h2>Mi análisis de asistencia</h2>
+                            <div className="asis-atleta__filtros">
+                                <button type="button" className="filtros-fab" onClick={() => setFiltrosAbiertos(true)}>
+                                    <SlidersHorizontal size={18} aria-hidden="true" />Filtros
+                                </button>
+                                {filtrosAbiertos && createPortal(
+                                    <div className="filtros-sheet" role="dialog" aria-modal="true" aria-label="Filtros">
+                                        <header className="filtros-sheet__header">
+                                            <h2>Filtros</h2>
+                                            <button type="button" className="filtros-sheet__cerrar" onClick={() => setFiltrosAbiertos(false)} aria-label="Cerrar filtros">
+                                                <X size={18} />
+                                            </button>
+                                        </header>
+                                        <div className="filtros-sheet__body">
+                                            {controlesFiltro}
+                                        </div>
+                                        <footer className="filtros-sheet__footer">
+                                            <button type="button" className="filtros-sheet__btn" onClick={() => setFiltrosAbiertos(false)}>Cerrar</button>
+                                            <button type="button" className="filtros-sheet__btn filtros-sheet__btn--primario" onClick={() => setFiltrosAbiertos(false)}>Aplicar filtros</button>
+                                        </footer>
+                                    </div>,
+                                    document.body,
+                                )}
+                                <div className="filtros-escritorio">{controlesFiltro}</div>
+                            </div>
+                        </header>
 
+                        <div className="sueno-resumen-metricas">
+                            <article>
+                                <span>Asistencia</span>
+                                <strong style={porcentaje === null ? undefined : { color: colorAsistencia(porcentaje) }}>
+                                    {porcentaje === null ? '—' : porcentaje}{porcentaje !== null && <small> %</small>}
+                                </strong>
+                            </article>
+                            <article>
+                                <span>Presentes</span>
+                                <strong className="sueno-resumen-ok">{conteo.Presente || 0}<small> / {filtradas.length} registros</small></strong>
+                            </article>
+                            <article>
+                                <span>Ausentes</span>
+                                <strong className="asis-atleta__valor--ausente">{conteo.Ausente || 0}</strong>
+                            </article>
+                            <article>
+                                <span>Justificados</span>
+                                <strong className="sueno-resumen-alerta">{conteo.Justificado || 0}</strong>
+                            </article>
+                        </div>
+
+                        <div className="sueno-resumen-avance">
+                            <div
+                                className="sueno-resumen-barra"
+                                role="progressbar"
+                                aria-valuenow={porcentaje ?? 0}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-label="Asistencia del período"
+                            >
+                                <span style={{ width: `${porcentaje ?? 0}%` }} />
+                            </div>
+                            <small>
+                                {filtradas.length
+                                    ? `${porcentaje}% de asistencia en el período`
+                                    : 'No tienes asistencias registradas en este período.'}
+                            </small>
+                        </div>
+                    </section>
+
+                    <div className="asis-atleta__cuerpo">
                     {meses.length > 0 && (
-                        <section className="asis-atleta__mensual" aria-label="Asistencia por mes">
-                            <h3>Asistencia por mes</h3>
+                        <section className="sueno-resumen asis-atleta__mensual" aria-label="Asistencia por mes">
+                            <h3 className="asis-atleta__seccion">Asistencia por mes</h3>
                             <div className="asis-atleta__grafico" role="img" aria-label="Porcentaje de asistencia de cada mes">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={meses} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
@@ -222,31 +274,9 @@ export default function AsistenciaAtletaView() {
                         </section>
                     )}
 
-                    <section className="asis-atleta__historial" aria-label="Historial de mis asistencias">
+                    <section className="sueno-resumen asis-atleta__historial" aria-label="Historial de mis asistencias">
                         <div className="asis-atleta__toolbar">
-                            <h3>Historial</h3>
-                            <button type="button" className="filtros-fab" onClick={() => setFiltrosAbiertos(true)}>
-                                <SlidersHorizontal size={18} aria-hidden="true" />Filtros
-                            </button>
-                            {filtrosAbiertos && createPortal(
-                                <div className="filtros-sheet" role="dialog" aria-modal="true" aria-label="Filtros">
-                                    <header className="filtros-sheet__header">
-                                        <h2>Filtros</h2>
-                                        <button type="button" className="filtros-sheet__cerrar" onClick={() => setFiltrosAbiertos(false)} aria-label="Cerrar filtros">
-                                            <X size={18} />
-                                        </button>
-                                    </header>
-                                    <div className="filtros-sheet__body">
-                                        {controlesFiltro}
-                                    </div>
-                                    <footer className="filtros-sheet__footer">
-                                        <button type="button" className="filtros-sheet__btn" onClick={() => setFiltrosAbiertos(false)}>Cerrar</button>
-                                        <button type="button" className="filtros-sheet__btn filtros-sheet__btn--primario" onClick={() => setFiltrosAbiertos(false)}>Aplicar filtros</button>
-                                    </footer>
-                                </div>,
-                                document.body,
-                            )}
-                            <div className="filtros-escritorio">{controlesFiltro}</div>
+                            <h3 className="asis-atleta__seccion">Historial de asistencia</h3>
                         </div>
 
                         {filtradas.length === 0 ? (
@@ -292,9 +322,11 @@ export default function AsistenciaAtletaView() {
                                         </li>
                                     ))}
                                 </ul>
+                                {filtradas.length > POR_PAGINA && <Paginacion total={filtradas.length} pagina={paginaActual} setPagina={setPagina} clase="asis-atleta" />}
                             </div>
                         )}
                     </section>
+                    </div>
                 </>
             )}
         </div>

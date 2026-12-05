@@ -108,11 +108,6 @@
   margin-top: 1rem;
 }
 
-.registro-asistencia__category-note {
-  margin: 0.75rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
 .registro-asistencia__field select {
   width: 100%;
   min-width: 0;

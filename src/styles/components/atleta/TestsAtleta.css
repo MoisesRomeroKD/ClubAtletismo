@@ -11,8 +11,44 @@
 }
 
 .tests-atl-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid var(--func-primary);
+}
+
+/* Selector de prueba: filtra resumen, gráficas e historial */
+.tests-atl-selector {
+  display: grid;
+  gap: 0.25rem;
+  min-width: min(100%, 280px);
+}
+
+.tests-atl-selector span {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tests-atl-selector select {
+  min-height: 40px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-main);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.tests-atl-selector select:focus-visible {
+  outline: 2px solid var(--func-primary);
+  outline-offset: 2px;
 }
 
 .tests-atl-header h2 {
@@ -182,7 +218,8 @@
 
 .tests-atl-pruebas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  /* auto-fill: con pocas pruebas las gráficas no se estiran a todo el ancho (3 por fila en monitores) */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 1rem;
 }
 

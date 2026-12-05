@@ -1259,6 +1259,11 @@ function CatalogoPruebas({ pruebas, areas, onCambio }) {
   const [editandoId, setEditandoId] = useState(null);
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [guardando, setGuardando] = useState(false);
+  const [paginaCatalogo, setPaginaCatalogo] = useState(1);
+  // Catálogo paginado de 15 (arriba y abajo)
+  const paginasCatalogo = Math.max(1, Math.ceil(pruebas.length / PAGE_SIZE));
+  const paginaCatalogoActual = Math.min(paginaCatalogo, paginasCatalogo);
+  const pruebasPagina = pruebas.slice((paginaCatalogoActual - 1) * PAGE_SIZE, paginaCatalogoActual * PAGE_SIZE);
 
   const enviar = async (event) => {
     event.preventDefault();
@@ -1374,6 +1379,8 @@ function CatalogoPruebas({ pruebas, areas, onCambio }) {
       {!pruebas.length ? (
         <p className="tests-adm-vacio">Todavía no hay tests en el catálogo.</p>
       ) : (
+        <>
+        <Paginacion page={paginaCatalogoActual} total={pruebas.length} onChange={setPaginaCatalogo} />
         <div className="responsive-list">
           <div className="responsive-list__table tests-adm-tabla-wrap">
             <table className="tests-adm-tabla">
@@ -1381,7 +1388,7 @@ function CatalogoPruebas({ pruebas, areas, onCambio }) {
                 <tr><th>Test</th><th>Área</th><th>Unidad</th><th>Criterio</th><th>Resultado</th><th>Estado</th><th>Acciones</th></tr>
               </thead>
               <tbody>
-                {pruebas.map((prueba) => (
+                {pruebasPagina.map((prueba) => (
                   <tr key={prueba.id}>
                     <td>
                       <div className="tests-adm-fuerte">{prueba.nombre}</div>
@@ -1400,7 +1407,7 @@ function CatalogoPruebas({ pruebas, areas, onCambio }) {
           </div>
           <div className="responsive-list__cards">
             <div className="tests-adm-cards">
-              {pruebas.map((prueba) => (
+              {pruebasPagina.map((prueba) => (
                 <article className="tests-adm-card" key={prueba.id}>
                   <div className="tests-adm-card-head">
                     <h4>{prueba.nombre}</h4>
@@ -1419,6 +1426,8 @@ function CatalogoPruebas({ pruebas, areas, onCambio }) {
             </div>
           </div>
         </div>
+        <Paginacion page={paginaCatalogoActual} total={pruebas.length} onChange={setPaginaCatalogo} />
+        </>
       )}
     </>
   );

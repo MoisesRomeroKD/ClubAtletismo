@@ -54,7 +54,6 @@ const SleepIndividualView = ({
   // En celular los filtros van en el panel del botón flotante "Filtros" (mismo diseño que Reportes).
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const timeOptions = [
-    { key: 'day', label: 'Día' },
     { key: 'week', label: 'Semana' },
     { key: 'month', label: 'Mes' },
     { key: 'quarter', label: 'Trimestre' },
@@ -99,8 +98,26 @@ const SleepIndividualView = ({
   ];
 
   // Filtros: se pintan en la barra (monitores) y en el panel "Filtros" (celular).
+  const buscador = (
+            <div className="sl-selector-row__buscar">
+              <label className="sl-selector-row__label" htmlFor="sl-buscar-atleta">BUSCAR</label>
+              <div className="sl-search-box sl-selector-row__search">
+                <Search size={16} />
+                <input
+                  id="sl-buscar-atleta"
+                  className="sl-search-input"
+                  type="text"
+                  placeholder="Cédula o nombre..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
+  );
+
   const controlesFiltro1 = (
     <>
+            {buscador}
             <div className="sl-selector-row__select">
               <label className="sl-selector-row__label">SELECCIONAR ATLETA</label>
               <select
@@ -134,22 +151,17 @@ const SleepIndividualView = ({
               </div>
             </div>
 
-            <div className="sl-search-box sl-selector-row__search">
-              <Search size={16} />
-              <input
-                className="sl-search-input"
-                type="text"
-                placeholder="Filtrar por cédula o nombre..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
     </>
   );
 
   return (
     <div className="sleep-individual-view">
       <div className="sl-scroll-area">
+        <header className="sl-module-heading">
+          <span className="sl-module-heading__eyebrow">SUEÑO Y DESCANSO</span>
+          <h2>Sueño individual</h2>
+        </header>
+
         {/* Toolbar unificada: atleta + filtros + búsqueda + botón */}
         <div className="sl-card sl-card--compact">
           <div className="sl-selector-row">

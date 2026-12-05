@@ -38,7 +38,6 @@ export default function SleepGeneralView({
   adminMode = false,
 }) {
   const timeOptions = [
-    { key: 'day', label: 'Día' },
     { key: 'week', label: 'Semana' },
     { key: 'month', label: 'Mes' },
     { key: 'quarter', label: 'Trimestre' },
@@ -77,15 +76,15 @@ export default function SleepGeneralView({
   return (
     <div className="sleep-general-view">
       <div className="sl-scroll-area">
+        {/* Cabecera: título a la izquierda y período a la derecha (en celular el período va en "Filtros") */}
+        <div className="sl-general-cabecera">
         {!adminMode && (
           <header className="sl-module-heading">
             <span className="sl-module-heading__eyebrow">SUEÑO Y DESCANSO</span>
             <h2>Vista General</h2>
-            <p>Resumen de calidad y cumplimiento de los registros de sueño.</p>
           </header>
         )}
 
-        {/* Filtro temporal: barra en monitores, botón "Filtros" en celular */}
         <button type="button" className="filtros-fab" onClick={() => setFiltrosAbiertos(true)}>
           <SlidersHorizontal size={18} aria-hidden="true" />Filtros
         </button>
@@ -106,6 +105,7 @@ export default function SleepGeneralView({
           document.body,
         )}
         <div className="filtros-escritorio">{botonesTiempo}</div>
+        </div>
 
         {/* KPIs */}
         <div className="sl-kpi-grid">

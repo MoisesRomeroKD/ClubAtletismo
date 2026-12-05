@@ -377,6 +377,7 @@ export default function AtletasViewTrainer() {
 
   return (
     <div className={`atletas-admin-container ${drawerOpen ? 'drawer-open' : ''}`}>
+      <h2 className="atletas-titulo">Mis atletas</h2>
       <div className="atletas-filtros-container">
         <button type="button" className="filtros-fab" onClick={() => setFiltrosAbiertos(true)}>
           <SlidersHorizontal size={18} aria-hidden="true" />Filtros

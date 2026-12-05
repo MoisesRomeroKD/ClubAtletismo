@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import '../../../styles/components/admin/dashboard/SuenoResumen.css';
 import '../../../styles/components/atleta/AthleteSleep/SleepQualityDashboardAthlete.css';
 
 /*
@@ -9,13 +10,14 @@ import '../../../styles/components/atleta/AthleteSleep/SleepQualityDashboardAthl
 const fechaCorta = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString('es-VE', { day: '2-digit', month: 'short' });
 
 // Filtro por tiempo: días hacia atrás desde hoy (hora de Caracas). null = todo.
+// De menor a mayor: el análisis abre en la última semana.
 const PERIODOS = [
-    ['todo', 'Todo el historial', null],
     ['7', 'Últimos 7 días', 7],
     ['30', 'Últimos 30 días', 30],
     ['90', 'Últimos 3 meses', 90],
     ['180', 'Últimos 6 meses', 180],
     ['365', 'Último año', 365],
+    ['todo', 'Todo el historial', null],
 ];
 const POR_PAGINA = 15;
 
@@ -59,7 +61,7 @@ function TooltipNoche({ active, payload }) {
 }
 
 const HistorialSuenoAtleta = ({ sleepData = [] }) => {
-    const [periodo, setPeriodo] = useState('todo');
+    const [periodo, setPeriodo] = useState(PERIODOS[0][0]);
     const [pagina, setPagina] = useState(1);
     const desde = desdeDelPeriodo(periodo);
     // Registros del período, del más reciente al más antiguo. Todo (promedio, gráfico y lista) sigue al filtro.
@@ -72,6 +74,12 @@ const HistorialSuenoAtleta = ({ sleepData = [] }) => {
     const average = records.length
         ? (records.reduce((acc, item) => acc + (item.calidad || 0), 0) / records.length).toFixed(1)
         : '--';
+    // Indicadores del período
+    const diasPeriodo = PERIODOS.find(([valor]) => valor === periodo)?.[2];
+    const notas = records.map((item) => Number(item.calidad)).filter((nota) => !Number.isNaN(nota));
+    const mejor = notas.length ? Math.max(...notas) : null;
+    const buenas = notas.length ? Math.round((notas.filter((nota) => nota >= 7).length / notas.length) * 100) : null;
+
     // Noches del período, de la más antigua a la más reciente (como máximo las últimas 60 para que se lea).
     const tendencia = records
         .filter((item) => item.calidad !== null && item.calidad !== undefined)
@@ -82,36 +90,62 @@ const HistorialSuenoAtleta = ({ sleepData = [] }) => {
 
     return (
         <div className="sleep-dashboard-wrapper">
-            <main className="main-content" style={{ padding: '1rem' }}>
-                <div className="historial-sueno__cabecera">
-                    <h2 className="historial-sueno__pagina-titulo">Mi análisis de sueño</h2>
-                    <select
-                        className="historial-sueno__periodo"
-                        value={periodo}
-                        onChange={(event) => { setPeriodo(event.target.value); setPagina(1); }}
-                        aria-label="Filtrar por período"
-                    >
-                        {PERIODOS.map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
-                    </select>
-                </div>
-                <div className="dashboard-grid">
-                    <div className="col-stats">
-                        {/* TARJETA: PROMEDIO */}
-                        <div className="card stat-card historial-sueno__kpi">
-                            <div>
-                                <h3 className="stat-label">Mi Calidad de Sueño</h3>
-                                <p className="stat-context">Promedio del período</p>
-                            </div>
-                            <div className="stat-value">
-                                <span>{average}</span><span className="historial-sueno__sobre">/10</span>
-                            </div>
-                        </div>
+            <main className="main-content historial-sueno">
+                <section className="sueno-resumen historial-sueno__resumen">
+                    <header className="sueno-resumen-header">
+                        <h2>Mi análisis de sueño</h2>
+                        <select
+                            className="historial-sueno__periodo"
+                            value={periodo}
+                            onChange={(event) => { setPeriodo(event.target.value); setPagina(1); }}
+                            aria-label="Filtrar por período"
+                        >
+                            {PERIODOS.map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
+                        </select>
+                    </header>
+
+                    <div className="sueno-resumen-metricas">
+                        <article>
+                            <span>Calidad promedio</span>
+                            <strong>{average}<small> / 10</small></strong>
+                        </article>
+                        <article>
+                            <span>Noches registradas</span>
+                            <strong>{records.length}{diasPeriodo ? <small> / {diasPeriodo} noches</small> : null}</strong>
+                        </article>
+                        <article>
+                            <span>Mejor noche</span>
+                            <strong>{mejor ?? '—'}{mejor !== null && <small> / 10</small>}</strong>
+                        </article>
+                        <article>
+                            <span>Buen descanso (7 o más)</span>
+                            <strong className={buenas !== null && buenas >= 70 ? 'sueno-resumen-ok' : buenas !== null ? 'sueno-resumen-alerta' : ''}>
+                                {buenas ?? '—'}{buenas !== null && <small> %</small>}
+                            </strong>
+                        </article>
                     </div>
 
-                    {/* TARJETA: TENDENCIA */}
-                    {tendencia.length > 1 && (
-                        <div className="card col-history">
-                            <h3 className="historial-sueno__titulo">Tendencia de tu descanso</h3>
+                    <div className="sueno-resumen-avance">
+                        <div
+                            className="sueno-resumen-barra"
+                            role="progressbar"
+                            aria-valuenow={buenas ?? 0}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label="Noches con buen descanso"
+                        >
+                            <span style={{ width: `${buenas ?? 0}%` }} />
+                        </div>
+                        <small>{buenas ?? 0}% de tus noches con buen descanso</small>
+                    </div>
+                </section>
+
+                <div className="historial-sueno__cuerpo">
+                    {/* TENDENCIA */}
+                    <div className="sueno-resumen historial-sueno__tendencia">
+                        <h3 className="historial-sueno__titulo">Tendencia de tu descanso</h3>
+                        {tendencia.length > 1 ? (
+                            <>
                             <p className="stat-context">Tus últimas {tendencia.length} noches. La línea punteada es la meta (7).</p>
                             <div className="historial-sueno__grafico" role="img" aria-label="Tendencia de la calidad de sueño">
                                 <ResponsiveContainer width="100%" height="100%">
@@ -125,30 +159,31 @@ const HistorialSuenoAtleta = ({ sleepData = [] }) => {
                                     </LineChart>
                                 </ResponsiveContainer>
                             </div>
-                        </div>
-                    )}
+                            </>
+                        ) : (
+                            <p className="stat-context">Se necesitan al menos dos noches en el período para ver la tendencia.</p>
+                        )}
+                    </div>
 
-                    {/* TARJETA: HISTORIAL */}
-                    <div className="card col-history">
-                        <h3 className="historial-sueno__titulo">Historial de Sueño</h3>
-                        <p className="stat-context">Tus registros, del más reciente al más antiguo</p>
-                        <div className="history-list">
-                            {records.length > 0 ? (
-                                <>
-                                <Paginacion total={records.length} pagina={paginaActual} setPagina={setPagina} clase="historial-sueno" />
-                                <ul className="historial-sueno__lista">
-                                    {visibles.map((item) => (
-                                        <li key={item.date} className="history-item">
-                                            <span className="history-date">{formatFecha(item.date)}</span>
-                                            <strong className="history-score">{item.calidad}/10</strong>
-                                        </li>
-                                    ))}
-                                </ul>
-                                </>
-                            ) : (
-                                <p className="stat-context">No hay registros en este período.</p>
-                            )}
-                        </div>
+                    {/* HISTORIAL */}
+                    <div className="sueno-resumen historial-sueno__registros">
+                        <h3 className="historial-sueno__titulo">Historial de sueño</h3>
+                        {records.length > 0 ? (
+                            <>
+                            <Paginacion total={records.length} pagina={paginaActual} setPagina={setPagina} clase="historial-sueno" />
+                            <ul className="historial-sueno__lista">
+                                {visibles.map((item) => (
+                                    <li key={item.date} className="history-item">
+                                        <span className="history-date">{formatFecha(item.date)}</span>
+                                        <strong className="history-score">{item.calidad}/10</strong>
+                                    </li>
+                                ))}
+                            </ul>
+                            {records.length > POR_PAGINA && <Paginacion total={records.length} pagina={paginaActual} setPagina={setPagina} clase="historial-sueno" />}
+                            </>
+                        ) : (
+                            <p className="stat-context">No hay registros en este período.</p>
+                        )}
                     </div>
                 </div>
             </main>

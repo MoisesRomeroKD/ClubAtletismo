@@ -89,6 +89,31 @@ body.dark-mode .sleep-individual-view {
   gap: 16px;
 }
 
+/* Monitores: buscar | atleta | botón arriba, y el período en su propia fila */
+@media (min-width: 769px) {
+  .sl-selector-row {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.6fr) auto;
+    grid-template-areas:
+      "buscar atleta boton"
+      "periodo periodo periodo";
+    align-items: end;
+    gap: 14px 16px;
+  }
+
+  .sl-selector-row__buscar { grid-area: buscar; }
+  .sl-selector-row__select { grid-area: atleta; }
+  .sl-selector-row__filters { grid-area: periodo; }
+  .sl-selector-row__btn { grid-area: boton; }
+}
+
+.sl-selector-row__buscar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
 .sl-selector-row__select {
   display: flex;
   flex-direction: column;
@@ -256,7 +281,7 @@ body.dark-mode .sleep-individual-view {
 ============================================================================ */
 .sl-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* las 4 en una fila */
   gap: var(--spacing-gutter);
   min-width: 0;
 }
@@ -310,6 +335,10 @@ body.dark-mode .sleep-individual-view {
   grid-template-columns: 1.4fr 1fr;
   gap: var(--spacing-gutter);
   min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .sl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1023px) {

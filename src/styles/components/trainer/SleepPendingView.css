@@ -524,3 +524,30 @@ body.dark-mode .sleep-pending-view {
     width: 100%;
   }
 }
+/* Cabecera: título y buscador en una fila (el buscador ya no va en un recuadro aparte) */
+.sl-pendientes-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sl-pendientes-cabecera .sl-module-heading {
+  margin: 0;
+}
+
+.sl-pendientes-buscador {
+  flex: 0 1 520px;
+  min-width: 0;
+}
+
+.sl-pendientes-buscador .sl-cedula-search-form {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .sl-pendientes-buscador {
+    flex-basis: 100%;
+  }
+}

@@ -175,36 +175,15 @@ const SleepPendingView = ({
 
   return (
     <div className="sleep-pending-view">
-      {/* Cabecera del Módulo */}
+      {/* Cabecera: título a la izquierda y buscador a la derecha */}
+      <div className="sl-pendientes-cabecera">
       <header className="sl-module-heading">
         <span className="sl-module-heading__eyebrow">SUEÑO Y DESCANSO</span>
         <h2>Pendientes ({localPending.length})</h2>
-        <p>Atletas que todavía no cuentan con registro de sueño en el período actual.</p>
       </header>
 
-      {/* Banner de Mensaje de Éxito tras Guardar */}
-      {successFeedback && (
-        <div className="sl-alert-banner sl-alert-banner--success" role="status">
-          <div className="sl-alert-banner__content">
-            <CheckCircle size={20} className="sl-icon--success" />
-            <span>{successFeedback}</span>
-          </div>
-          <button
-            type="button"
-            className="sl-alert-banner__close"
-            onClick={() => setSuccessFeedback('')}
-            aria-label="Cerrar notificación"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
-
       {/* BUSCADOR POR CÉDULA O NOMBRE */}
-      <div className="sl-card sl-cedula-search-card">
-        <label className="sl-cedula-search-label" htmlFor="search-cedula-input">
-          Buscar atleta por cédula o nombre
-        </label>
+      <div className="sl-pendientes-buscador">
         <form onSubmit={handleSearch} className="sl-cedula-search-form">
           <div className="sl-cedula-input-wrapper">
             <Search size={18} className="sl-cedula-search-icon" />
@@ -212,7 +191,8 @@ const SleepPendingView = ({
               id="search-cedula-input"
               className="sl-cedula-search-input"
               type="text"
-              placeholder="Cédula o nombre del atleta..."
+              placeholder="Buscar atleta por cédula o nombre..."
+              aria-label="Buscar atleta por cédula o nombre"
               value={searchCedula}
               onChange={(e) => {
                 setSearchCedula(e.target.value);
@@ -247,6 +227,26 @@ const SleepPendingView = ({
           )}
         </form>
       </div>
+
+      </div>
+
+      {/* Banner de Mensaje de Éxito tras Guardar */}
+      {successFeedback && (
+        <div className="sl-alert-banner sl-alert-banner--success" role="status">
+          <div className="sl-alert-banner__content">
+            <CheckCircle size={20} className="sl-icon--success" />
+            <span>{successFeedback}</span>
+          </div>
+          <button
+            type="button"
+            className="sl-alert-banner__close"
+            onClick={() => setSuccessFeedback('')}
+            aria-label="Cerrar notificación"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* RESULTADO DE LA BÚSQUEDA POR CÉDULA */}
       {searchResult && (
